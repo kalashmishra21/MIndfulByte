@@ -76,3 +76,51 @@
   .hero::after { animation: none; }
   .hero-practice, .hero-practice:hover, .hero-practice:focus-within { transform: none; transition: none; }
 }
+
+/* The three reflection choices live on a responsive, pointer-reactive glass stack. */
+.hero-scene { position: relative; width: 100%; max-width: 570px; perspective: 1100px; isolation: isolate; }
+.hero-scene-layer {
+  position: absolute;
+  inset: 18px -12px -16px 18px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 30px;
+  background: linear-gradient(145deg, rgba(232,246,225,.82), rgba(147,189,153,.38));
+  box-shadow: 24px 34px 65px rgba(29,76,48,.17);
+  transform: rotate(4deg) translateZ(-28px);
+  pointer-events: none;
+  z-index: -1;
+}
+.hero-scene-layer::before {
+  content: '';
+  position: absolute;
+  width: 120px; height: 120px;
+  right: -40px; top: -60px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 25%, #ffffeb, #bfdcaf 37%, #6aa57d 70%, #408362);
+  box-shadow: inset -18px -20px 34px rgba(31,98,58,.2), 14px 22px 35px rgba(34,93,55,.2);
+  animation: scene-float 8s ease-in-out infinite alternate;
+}
+.hero-scene .hero-practice {
+  max-width: none;
+  transform: rotateY(var(--tilt-x, -5deg)) rotateX(var(--tilt-y, 3deg));
+  box-shadow: 25px 35px 70px rgba(26,77,47,.19), inset 0 1px rgba(255,255,255,.95);
+}
+.hero-scene .hero-practice:hover { transform: rotateY(var(--tilt-x, 0deg)) rotateX(var(--tilt-y, 0deg)) translateY(-4px); }
+.hero-scene .hero-practice:focus-within { transform: translateY(-4px); }
+.hero-scene .hero-practice-symbol {
+  background: radial-gradient(circle at 30% 25%, #f9ffed, #c7e4c5 65%, #a6cfb0);
+  box-shadow: 7px 10px 18px rgba(35,98,61,.14), inset 0 1px rgba(255,255,255,.85);
+}
+.hero-scene .hero-practice-tabs button.active { box-shadow: 0 6px 16px rgba(39,100,76,.2), inset 0 1px rgba(255,255,255,.18); }
+@keyframes scene-float { to { transform: translateY(-18px) rotate(8deg); } }
+.dark .hero-scene-layer { background: linear-gradient(145deg, #385c43, #294833); border-color: rgba(183,219,183,.23); }
+.dark .hero-scene .hero-practice { background: linear-gradient(145deg, #e8f0df, #d3e5d1); }
+@media (max-width: 950px) { .hero-scene { margin-inline: auto; } .hero-scene .hero-practice { transform: none; } }
+@media (max-width: 540px) {
+  .hero-scene-layer { inset: 12px -4px -9px 10px; }
+  .hero-scene-layer::before { width: 76px; height: 76px; right: 0; top: -30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene-layer::before { animation: none; }
+  .hero-scene .hero-practice, .hero-scene .hero-practice:hover, .hero-scene .hero-practice:focus-within { transform: none; }
+}
