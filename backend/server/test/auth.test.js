@@ -71,6 +71,16 @@ test('password login normalizes email and returns a Supabase session with its pr
   assert.equal(calls[1].options.headers.Authorization, `Bearer ${session.access_token}`);
 });
 
+test('missing JSON bodies and invalid pagination receive client errors', async () => {
+  const barePost = path => httpFetch(base + path, { method: 'POST' });
+  assert.equal((await barePost('/api/users')).status, 400);
+  assert.equal((await barePost('/api/users/login')).status, 400);
+  assert.equal((await barePost('/api/users/google')).status, 400);
+  assert.equal((await barePost('/api/users/refresh')).status, 400);
+  assert.equal((await httpFetch(base + '/api/byte?chunkCount=1oops')).status, 400);
+  assert.equal((await httpFetch(base + '/api/byte?chunkCount=10000')).status, 400);
+});
+
 test('signup asks users to confirm their email when Auth does not issue a session yet', async () => {
   installFetch(async url => {
     assert.match(url, /\/auth\/v1\/signup$/);

@@ -61,7 +61,10 @@ const getTodayByte = asyncHandler(async (req, res) => {
 });
 
 const getAllBytes = asyncHandler(async (req, res) => {
-  const page = Math.max(1, Number.parseInt(req.query.chunkCount, 10) || 1);
+  const requestedPage = req.query.chunkCount ?? '1';
+  if (typeof requestedPage !== 'string' || !/^[1-9]\d{0,3}$/.test(requestedPage)) return res.status(400).json({ message: 'Page must be a number from 1 to 9999' });
+  const page = Number(requestedPage);
+  if (['category', 'tag'].some(key => req.query[key] !== undefined && (typeof req.query[key] !== 'string' || req.query[key].length > 60))) return res.status(400).json({ message: 'Filters must be short text' });
   const pageSize = 6;
   const query = new URLSearchParams({ select: '*', order: 'date_published.desc' });
   if (req.query.category) query.set('category', `ilike.*${String(req.query.category).replace(/[,*()]/g, '')}*`);
