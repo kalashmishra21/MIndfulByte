@@ -72,3 +72,16 @@ body.auth-page.dark { background: #f5f3eb; }
 .google-btn-container { width: 100%; max-width: 400px; margin-inline: auto; min-height: 44px; }
 .google-btn-container > div { width: 100%; }
 .google-btn-container iframe { max-width: 100% !important; }
+.auth-signup .auth-form-container { padding-block: clamp(1.25rem, 3vh, 2rem); }
+.auth-signup .auth-header { margin-bottom: 1.25rem; }
+.auth-signup .auth-header .logo { margin-bottom: 2rem; }
+.auth-signup .auth-form-container form { gap: .8rem; }
+.auth-signup .form-group { gap: .35rem; }
+.auth-signup .form-input { height: 48px; }
+.auth-signup .divider { margin-block: 1rem; }
+.auth-signup .auth-redirect { margin-top: 1.25rem; }
+@media (max-height: 780px) and (min-width: 901px) {
+  .auth-signup .auth-story { padding-block: 2rem; }
+  .auth-signup .auth-story-card { margin-top: 2rem; gap: 1rem; padding: 1.25rem; }
+  .auth-signup .auth-story h1 { font-size: clamp(2.8rem, 5vw, 5rem); }
+}
