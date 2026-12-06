@@ -20,7 +20,7 @@ const LoginPage = () => {
   // Redirect if already logged in
   useEffect(() => {
     if (user) {
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     }
   }, [user, navigate]);
 
@@ -57,7 +57,7 @@ const LoginPage = () => {
       const userData = await login(email, password);
       if (userData) {
         setSuccessMessage('Login successful! Redirecting...');
-        navigate('/', { replace: true });
+        navigate('/dashboard', { replace: true });
       }
     } catch (error) {
       console.error('Login error:', error);
@@ -85,7 +85,7 @@ const LoginPage = () => {
       const userData = await googleLogin(credentialResponse.credential);
       if (userData) {
         setSuccessMessage('Google login successful! Redirecting...');
-        navigate('/', { replace: true });
+        navigate('/dashboard', { replace: true });
       }
     } catch (error) {
       console.error('Google login error:', error);
