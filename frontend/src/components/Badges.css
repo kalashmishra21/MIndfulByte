@@ -120,6 +120,14 @@
   margin-left: 0.25rem;
 }
 
+.stat-hint {
+  display: block;
+  margin-top: .4rem;
+  color: #64748b;
+  font-size: .82rem;
+  line-height: 1.4;
+}
+
 .badges-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -231,38 +239,34 @@
   font-weight: 500;
 }
 
-.streak-tooltip {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.8);
-  color: white;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.2s ease;
-  z-index: 100;
+.badge-progress {
+  margin-top: 1.25rem;
 }
 
-.streak-tooltip::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  border-width: 6px;
-  border-style: solid;
-  border-color: rgba(0, 0, 0, 0.8) transparent transparent transparent;
+.badge-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .5rem;
+  color: #64748b;
+  font-size: .8rem;
+  font-weight: 600;
 }
 
-.streak-stat:hover .streak-tooltip {
-  opacity: 1;
-  visibility: visible;
-  bottom: calc(100% + 10px);
+.badge-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.badge-progress-track span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3b82f6, #6366f1);
+  transition: width 220ms cubic-bezier(.23, 1, .32, 1);
 }
 
 @keyframes flame {
@@ -317,6 +321,19 @@
 
 .dark .stat-unit {
   color: #9ca3af;
+}
+
+.dark .stat-hint,
+.dark .badge-progress-label {
+  color: #cbd5e1;
+}
+
+.dark .badge-progress-track {
+  background: #475569;
+}
+
+.dark .badge-progress-track span {
+  background: linear-gradient(90deg, #60a5fa, #a78bfa);
 }
 
 .dark .badge {
@@ -381,4 +398,9 @@
   .badge-icon {
     font-size: 2rem;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-flame.active { animation: none; }
+  .streak-stat, .badge, .badge-progress-track span { transition: none; }
 }

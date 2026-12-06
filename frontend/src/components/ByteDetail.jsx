@@ -112,9 +112,9 @@ const ByteDetail = () => {
     }));
   };
 
-  if (loading) return <div className="byte-detail-loading">Loading...</div>;
-  if (error) return <div className="byte-detail-error">{error}</div>;
-  if (!byte) return <div className="byte-detail-error">Byte not found</div>;
+  if (loading) return <div className="byte-detail-loading" role="status" aria-live="polite">Loading Byte…</div>;
+  if (error) return <div className="byte-detail-error" role="alert">{error}</div>;
+  if (!byte) return <div className="byte-detail-error" role="status">Byte not found</div>;
 
   return (
     <section className="byte-detail">
@@ -127,9 +127,12 @@ const ByteDetail = () => {
         <div className="byte-meta-actions">
           <span className="byte-category">{byte.category || 'Psychology'}</span>
           {user && (
-            <button 
+            <button
+              type="button"
               className={`bookmark-btn ${isBookmarked ? 'bookmarked' : ''}`}
               onClick={handleBookmarkClick}
+              aria-label={isBookmarked ? 'Remove bookmark' : 'Save bookmark'}
+              aria-pressed={isBookmarked}
             >
               {isBookmarked ? <BiIcons.BiBookmarkAlt /> : <BiIcons.BiBookmark />}
             </button>
@@ -142,7 +145,7 @@ const ByteDetail = () => {
         
         <div className="byte-date">
           <FaIcons.FaCalendarAlt />
-          <span>{new Date(byte.datePublished).toLocaleDateString()}</span>
+          <time dateTime={byte.datePublished}>{new Date(byte.datePublished).toLocaleDateString()}</time>
         </div>
         
         <div className="byte-section">
@@ -181,9 +184,9 @@ const ByteDetail = () => {
               <FaIcons.FaQuestionCircle />
               Quick Quiz
             </h3>
-            <p className="quiz-question">{byte.quiz.question}</p>
+            <p className="quiz-question" id="quiz-question">{byte.quiz.question}</p>
             
-            <div className="quiz-options">
+            <div className="quiz-options" role="radiogroup" aria-labelledby="quiz-question">
               {byte.quiz.options.map((option, index) => (
                 <label 
                   key={index} 
@@ -221,7 +224,7 @@ const ByteDetail = () => {
                 Submit Answer
               </button>
             ) : (
-              <div className={`quiz-result ${selectedOption === byte.quiz.correctAnswer ? 'correct' : 'incorrect'}`}>
+              <div className={`quiz-result ${selectedOption === byte.quiz.correctAnswer ? 'correct' : 'incorrect'}`} role="status" aria-live="polite">
                 {selectedOption === byte.quiz.correctAnswer
                   ? "✅ Correct! Great job!"
                   : `❌ Incorrect. The correct answer is: ${byte.quiz.correctAnswer}`}
@@ -234,4 +237,4 @@ const ByteDetail = () => {
   );
 };
 
-export default ByteDetail; 
+export default ByteDetail;

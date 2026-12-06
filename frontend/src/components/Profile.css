@@ -96,6 +96,7 @@
 
 .tab-button {
   flex: 1;
+  min-height: 48px;
   padding: 16px 24px;
   background: none;
   border: none;
@@ -156,6 +157,19 @@
   margin-bottom: 16px;
 }
 
+.profile-photo-trigger {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.profile-photo-trigger:disabled {
+  cursor: progress;
+}
+
 .profile-picture,
 .profile-initial-avatar {
   width: 120px;
@@ -198,7 +212,8 @@
   border-radius: 50%;
 }
 
-.profile-initial-avatar:hover .upload-overlay {
+.profile-photo-trigger:hover .upload-overlay,
+.profile-photo-trigger:focus-visible .upload-overlay {
   opacity: 1;
 }
 
@@ -614,6 +629,10 @@
   background: #1f2937;
 }
 
+.dark .profile-photo-trigger:focus-visible {
+  outline-color: #9ad3a9;
+}
+
 .dark .field-group label {
   color: #9ca3af;
 }
@@ -804,4 +823,4 @@
     padding: 10px 24px;
     font-size: 0.8rem;
   }
-} 
+}
