@@ -1,5 +1,5 @@
 import React, { useState, useContext, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import * as BiIcons from 'react-icons/bi';
 import * as FaIcons from 'react-icons/fa';
 import * as MdIcons from 'react-icons/md';
@@ -88,6 +88,15 @@ const Header = () => {
     if (dropdownOpen) {
       document.addEventListener('mousedown', handleClickOutside);
       document.addEventListener('touchstart', handleClickOutside);
+      const closeOnEscape = event => {
+        if (event.key === 'Escape') setDropdownOpen(false);
+      };
+      document.addEventListener('keydown', closeOnEscape);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+        document.removeEventListener('touchstart', handleClickOutside);
+        document.removeEventListener('keydown', closeOnEscape);
+      };
     }
     
     return () => {
@@ -136,21 +145,21 @@ const Header = () => {
           <h1>MindfulByte</h1>
         </Link>
         
-        <nav className="nav-links">
-          <Link to="/" className="nav-link">
+        <nav className="nav-links" aria-label="Main navigation">
+          <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} aria-label="Home">
             <BiIcons.BiHomeAlt />
             <span>Home</span>
-          </Link>
+          </NavLink>
           
-          <Link to="/all-bytes" className="nav-link">
+          <NavLink to="/all-bytes" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} aria-label="All bytes">
             <BiIcons.BiCollection />
             <span>All Bytes</span>
-          </Link>
+          </NavLink>
           
-          <Link to="/bookmarks" className="nav-link">
+          <NavLink to="/bookmarks" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} aria-label="Bookmarks">
             <BiIcons.BiBookmarkAlt />
             <span>Bookmarks</span>
-          </Link>
+          </NavLink>
         </nav>
       </div>
       
@@ -159,6 +168,7 @@ const Header = () => {
           onClick={handleStreakClick} 
           className="streak-button"
           title="View your badges"
+          aria-label={`View badges, ${streak.currentStreak} day streak`}
         >
           <FaIcons.FaFire className={`streak-icon ${streak.currentStreak > 0 ? 'active' : ''}`} />
           <span className="streak-count">{streak.currentStreak}</span>
@@ -168,6 +178,7 @@ const Header = () => {
           onClick={toggleTheme} 
           className="theme-button"
           title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         >
           {isDark ? (
             <MdIcons.MdLightMode className="theme-icon" />
@@ -199,7 +210,7 @@ const Header = () => {
             <BiIcons.BiChevronDown className={`dropdown-arrow ${dropdownOpen ? 'open' : ''}`} />
           </button>
           
-          <div className={`dropdown-menu ${dropdownOpen ? 'show' : 'hide'}`}>
+          <div className={`dropdown-menu ${dropdownOpen ? 'show' : 'hide'}`} hidden={!dropdownOpen}>
             <div className="user-info">
               {user?.profilePicture ? (
                 <img 

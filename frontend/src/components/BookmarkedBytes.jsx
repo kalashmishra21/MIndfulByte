@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import * as BiIcons from 'react-icons/bi';
 import { useBookmark } from '../context/BookmarkContext';
 import AuthContext from '../context/AuthContext';
 import './Bytes.css';
 
 const BookmarkedBytes = () => {
-  const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const { bookmarks, loading, error, fetchBookmarks, removeBookmark, isBookmarksLoaded } = useBookmark();
   const fetchInitiated = useRef(false);
@@ -21,10 +20,6 @@ const BookmarkedBytes = () => {
       });
     }
   }, [user?.token, fetchBookmarks, isBookmarksLoaded]);
-
-  const handleByteClick = (byteId) => {
-    navigate(`/byte/${byteId}`);
-  };
 
   const handleRemoveBookmark = async (e, byteId) => {
     e.stopPropagation();
@@ -46,25 +41,25 @@ const BookmarkedBytes = () => {
         <div className="no-bookmarks">
           <BiIcons.BiBookmarkAlt className="no-bookmarks-icon" />
           <p>No bookmarked bytes yet</p>
-          <button onClick={() => navigate('/all-bytes')} className="browse-bytes-btn">
+          <Link to="/all-bytes" className="browse-bytes-btn">
             Browse Bytes
-          </button>
+          </Link>
         </div>
       ) : (
         <div className="bytes-grid">
           {bookmarks.map(({ byte }) => (
-            <div 
+            <article
               key={byte._id} 
               className="byte-card"
-              onClick={() => handleByteClick(byte._id)}
             >
               <div className="byte-header">
-                <h3>{byte.title}</h3>
+                <h3><Link className="byte-card-link" to={`/byte/${byte._id}`}>{byte.title}</Link></h3>
                 <div className="byte-actions">
                   <span className="byte-tag">{byte.category}</span>
                   <button 
                     className="bookmark-btn bookmarked"
                     onClick={(e) => handleRemoveBookmark(e, byte._id)}
+                    aria-label={`Remove ${byte.title} from bookmarks`}
                   >
                     <BiIcons.BiBookmarkAlt />
                   </button>
@@ -80,7 +75,8 @@ const BookmarkedBytes = () => {
                   ))}
                 </div>
               )}
-            </div>
+              <Link className="byte-card-read" to={`/byte/${byte._id}`}>Read this byte <span aria-hidden="true">↗</span></Link>
+            </article>
           ))}
         </div>
       )}

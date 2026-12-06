@@ -219,7 +219,7 @@ const Profile = () => {
         {/* Header with close button */}
         <div className="profile-modal-header">
           <h1>Profile Settings</h1>
-          <button onClick={() => navigate(-1)} className="close-button">
+          <button onClick={() => navigate('/')} className="close-button" aria-label="Close profile settings">
             <AiIcons.AiOutlineClose />
           </button>
         </div>
@@ -495,4 +495,4 @@ const Profile = () => {
   );
 };
 
-export default Profile; 
+export default Profile;

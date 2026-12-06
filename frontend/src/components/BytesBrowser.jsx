@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import axios from '../utils/http';
 import * as BiIcons from 'react-icons/bi';
 import { useBookmark } from '../context/BookmarkContext';
@@ -8,7 +8,6 @@ import { getApiUrl, ENDPOINTS } from '../utils/config';
 import './Bytes.css';
 
 const BytesBrowser = () => {
-  const navigate = useNavigate();
   const { addBookmark, removeBookmark, checkBookmarkStatus } = useBookmark();
   const { user } = useContext(AuthContext);
   const [bookmarkStates, setBookmarkStates] = useState({});
@@ -427,11 +426,14 @@ const BytesBrowser = () => {
       <div className="filters">
         <div className="filter-group">
           <div className="filter-item">
-            <label>Category:</label>
+            <label htmlFor="category-search">Category</label>
             <div className="search-container" ref={categoryRef}>
               <input
                 type="text"
+                id="category-search"
                 placeholder="Search categories..."
+                autoComplete="off"
+                aria-expanded={showCategorySuggestions && filteredCategories.length > 0}
                 value={categorySearch}
                 onChange={handleCategoryInputChange}
                 onKeyDown={handleCategoryKeyDown}
@@ -441,13 +443,14 @@ const BytesBrowser = () => {
                 <div className="suggestions-list">
                   {filteredCategories.length > 0 ? (
                     filteredCategories.map((category, index) => (
-                      <div
+                      <button
                         key={index}
+                        type="button"
                         className={`suggestion-item ${selectedCategory === category ? 'selected' : ''}`}
                         onClick={() => handleCategorySelect(category)}
                       >
                         {highlightMatch(category, categorySearch)}
-                      </div>
+                      </button>
                     ))
                   ) : categorySearch.trim().length > 0 ? (
                     <div className="no-suggestions">
@@ -460,11 +463,14 @@ const BytesBrowser = () => {
           </div>
 
           <div className="filter-item">
-            <label>Tag:</label>
+            <label htmlFor="tag-search">Tag</label>
             <div className="search-container" ref={tagRef}>
               <input
                 type="text"
+                id="tag-search"
                 placeholder="Search tags..."
+                autoComplete="off"
+                aria-expanded={showTagSuggestions && filteredTags.length > 0}
                 value={tagSearch}
                 onChange={handleTagInputChange}
                 onKeyDown={handleTagKeyDown}
@@ -474,13 +480,14 @@ const BytesBrowser = () => {
                 <div className="suggestions-list">
                   {filteredTags.length > 0 ? (
                     filteredTags.map((tag, index) => (
-                      <div
+                      <button
                         key={index}
+                        type="button"
                         className={`suggestion-item ${selectedTag === tag ? 'selected' : ''}`}
                         onClick={() => handleTagSelect(tag)}
                       >
                         {highlightMatch(tag, tagSearch)}
-                      </div>
+                      </button>
                     ))
                   ) : tagSearch.trim().length > 0 ? (
                     <div className="no-suggestions">
@@ -511,18 +518,18 @@ const BytesBrowser = () => {
         ) : (
           <>
             {filteredBytes.map((byte) => (
-              <div 
+              <article
                 key={byte._id} 
                 className="byte-card"
-                onClick={() => navigate(`/byte/${byte._id}`)}
               >
                 <div className="byte-header">
-                  <h3>{byte.title}</h3>
+                  <h3><Link className="byte-card-link" to={`/byte/${byte._id}`}>{byte.title}</Link></h3>
                   <div className="byte-actions">
                     <span className="byte-tag">{byte.category}</span>
                     <button 
                       className={`bookmark-btn ${bookmarkStates[byte._id] ? 'bookmarked' : ''}`}
                       onClick={(e) => handleBookmarkClick(e, byte._id)}
+                      aria-label={bookmarkStates[byte._id] ? `Remove ${byte.title} from bookmarks` : `Bookmark ${byte.title}`}
                     >
                       {bookmarkStates[byte._id] ? <BiIcons.BiBookmarkAlt /> : <BiIcons.BiBookmark />}
                     </button>
@@ -536,7 +543,8 @@ const BytesBrowser = () => {
                     ))}
                   </div>
                 )}
-              </div>
+                <Link className="byte-card-read" to={`/byte/${byte._id}`}>Read this byte <span aria-hidden="true">↗</span></Link>
+              </article>
             ))}
           </>
         )}
