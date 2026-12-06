@@ -12,7 +12,6 @@ const BytesBrowser = () => {
   const { addBookmark, removeBookmark, checkBookmarkStatus } = useBookmark();
   const { user } = useContext(AuthContext);
   const [bookmarkStates, setBookmarkStates] = useState({});
-  const [allBytes, setAllBytes] = useState([]);
   const [filteredBytes, setFilteredBytes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -155,11 +154,9 @@ const BytesBrowser = () => {
         
         if (append) {
           // Append new bytes to existing ones
-          setAllBytes(prevBytes => [...prevBytes, ...data]);
           setFilteredBytes(prevBytes => [...prevBytes, ...data]);
         } else {
           // Replace bytes (for new searches/filters)
-          setAllBytes(data);
           setFilteredBytes(data);
         }
         
@@ -264,11 +261,6 @@ const BytesBrowser = () => {
     setShowTagSuggestions(false);
     lastFetchParams.current = null; // Reset to allow new fetch
     fetchBytes(selectedCategory, tag, 1, false); // Reset to page 1
-  };
-
-  // Handle byte card click
-  const handleByteClick = (byteId) => {
-    navigate(`/byte/${byteId}`);
   };
 
   const handleBookmarkClick = async (e, byteId) => {
