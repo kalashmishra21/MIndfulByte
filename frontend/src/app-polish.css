@@ -33,3 +33,54 @@ body:not(.auth-page) .header::before, body:not(.auth-page) .header::after { disp
 .dark .footer { background: #23342a; }
 @media (max-width: 720px) { .bytes-section { margin: 1rem; } .badges-container, .bytes-browser { padding: 1rem; } .byte-detail { margin: 1rem; padding: 1.5rem; } }
 @media (prefers-reduced-motion: reduce) { .hero *, .header *, .byte-card, .byte-card::before { animation: none !important; transition-duration: .01ms !important; } }
+/* Accessible, touch-friendly navigation and learning cards */
+.header { padding-inline: clamp(1rem, 4vw, 3rem); }
+.header .nav-links { gap: .35rem; }
+.header .nav-link { gap: .5rem; padding: .7rem .95rem; border-radius: 10px; }
+.header .nav-link.active { background: #e2eee3; color: #27644c; }
+.header .header-right { gap: .75rem; }
+.header .streak-button, .header .theme-button, .header .profile-button { min-height: 44px; }
+.header .dropdown-menu[hidden] { display: none; }
+.bytes-browser { padding: 0 1.5rem; }
+.bytes-browser h2 { margin: 0 0 1.5rem; text-align: left; font-size: clamp(2.1rem, 4vw, 3.2rem); }
+.bytes-browser .filters { padding: clamp(1rem, 2.5vw, 1.5rem); }
+.bytes-browser .filter-group { align-items: end; }
+.bytes-browser .filter-item label { margin-bottom: .55rem; color: var(--muted); font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.bytes-browser .search-container input { min-height: 48px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); }
+.bytes-browser .suggestions-list { z-index: 20; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 16px 35px rgba(35,53,46,.12); }
+.bytes-browser .suggestion-item { display: block; width: 100%; padding: .75rem .9rem; border: 0; border-radius: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.bytes-browser .suggestion-item:hover, .bytes-browser .suggestion-item.selected { background: var(--leaf-soft); color: var(--leaf); }
+.byte-card { display: flex; flex-direction: column; min-height: 245px; }
+.byte-card .byte-card-link { color: inherit; text-decoration: none; text-underline-offset: 4px; }
+.byte-card .byte-card-link:hover { color: var(--leaf); text-decoration: underline; }
+.byte-card .byte-summary { flex: 1; line-height: 1.65; }
+.byte-card-read { display: inline-flex; align-items: center; justify-content: space-between; gap: .6rem; align-self: flex-start; margin-top: 1.2rem; color: var(--leaf); font-size: .87rem; font-weight: 800; text-decoration: none; }
+.byte-card-read span { transition: transform .2s; }
+.byte-card-read:hover span { transform: translate(3px,-3px); }
+.dark .header .nav-link.active { background: #304b38; color: #a9d5b3; }
+.dark .bytes-browser .suggestion-item { color: var(--ink); }
+.dark .bytes-browser .suggestion-item:hover, .dark .bytes-browser .suggestion-item.selected { background: var(--leaf-soft); color: var(--leaf); }
+@media (max-width: 768px) {
+  body:not(.auth-page) { padding-top: 76px; }
+  .header { height: 76px; padding-inline: .85rem; }
+  .header .header-left { gap: .5rem; }
+  .header .logo h1 { font-size: 1.03rem; }
+  .header .logo-icon { font-size: 1.45rem; }
+  .header .nav-links { gap: .1rem; }
+  .header .nav-link { flex-direction: column; gap: .15rem; min-width: 52px; padding: .45rem .35rem; font-size: .68rem; }
+  .header .nav-link span { display: inline; }
+  .header .header-right { gap: .3rem; }
+  .header .streak-button { gap: .25rem; padding: .5rem; }
+  .header .theme-button { width: 40px; height: 40px; }
+  .header .profile-button { padding: .25rem; }
+  .header .profile-name { display: none; }
+  .header .dropdown-menu { right: 0; width: min(290px, calc(100vw - 1rem)); }
+}
+@media (max-width: 440px) {
+  .header .logo h1 { display: none; }
+  .header .nav-link { min-width: 45px; font-size: .62rem; }
+  .header .nav-link svg { font-size: 1.1rem; }
+  .bytes-browser { padding-inline: 1rem; }
+  .bytes-browser .filter-group { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .bytes-browser .reset-button { grid-column: 1 / -1; width: 100%; }
+}
