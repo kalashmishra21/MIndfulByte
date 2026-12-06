@@ -1,54 +1,50 @@
-import React from 'react';
-import * as FaIcons from 'react-icons/fa';
-import * as BiIcons from 'react-icons/bi';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FiArrowDown, FiArrowUpRight, FiBookOpen, FiCompass, FiHeart } from 'react-icons/fi';
 import './Hero.css';
 
+const practices = [
+  { label: 'Notice', icon: FiCompass, title: 'Pause and notice.', prompt: 'What is one thing you are feeling right now?', detail: 'A small check-in can make space for a clearer next step.' },
+  { label: 'Explore', icon: FiBookOpen, title: 'Get curious.', prompt: 'What would you like to understand a little better?', detail: 'Follow a question, and see where it takes you.' },
+  { label: 'Grow', icon: FiHeart, title: 'Take it with you.', prompt: 'What is one kind action you can take today?', detail: 'Insight becomes useful when you bring it into your day.' },
+];
+
 const Hero = () => {
+  const [selected, setSelected] = useState(0);
+  const current = practices[selected];
+
   return (
-    <section className="hero">
-      {/* Animated Background */}
-      <div className="hero-background">
-        <div className="gradient-orb gradient-orb-1"></div>
-        <div className="gradient-orb gradient-orb-2"></div>
-        <div className="gradient-orb gradient-orb-3"></div>
-      </div>
-
-      {/* Main Content */}
+    <section className="hero" aria-labelledby="hero-title">
       <div className="hero-content">
-        <div className="hero-badge">
-          <FaIcons.FaStar className="badge-icon" />
-          <span>Daily Learning Journey</span>
-        </div>
-
-        <h1 className="hero-title">
-          <span className="title-highlight">A little insight.</span> Every day.
-          <br />
-          <span className="title-gradient">A little more you.</span>
-        </h1>
-
-        <p className="hero-subtitle">
-          Embark on a journey of self-discovery and growth with our curated daily wisdom. 
-          Every step forward is progress worth celebrating.
-        </p>
-
-        <div className="hero-quote">
-          <div className="quote-mark">
-            <FaIcons.FaQuoteLeft />
+        <div className="hero-copy">
+          <span className="hero-kicker"><span className="hero-kicker-dot" /> A daily moment for your mind</span>
+          <h1 id="hero-title" className="hero-title">A little insight.<br /><em>A little more you.</em></h1>
+          <p className="hero-subtitle">Explore an idea from psychology, try a quick reflection, and take something meaningful into your day.</p>
+          <div className="hero-actions">
+            <a className="hero-primary" href="#today-byte">Explore today’s byte <FiArrowUpRight aria-hidden="true" /></a>
+            <Link className="hero-secondary" to="/all-bytes">Browse the library <FiArrowUpRight aria-hidden="true" /></Link>
           </div>
-          <blockquote>
-            "The journey of self-discovery begins with a single step."
-          </blockquote>
-          <cite>- Daily Byte Wisdom</cite>
+          <div className="hero-note"><span className="hero-note-line" /> One idea at a time, at your pace.</div>
+        </div>
+        <div className="hero-practice" aria-label="Interactive reflection preview">
+          <div className="hero-practice-top"><span>YOUR MOMENT OF CLARITY</span><span>0{selected + 1} / 03</span></div>
+          <div className="hero-practice-symbol" aria-hidden="true"><current.icon /></div>
+          <div className="hero-practice-body" key={current.label} aria-live="polite">
+            <span className="hero-practice-label">A gentle place to begin</span>
+            <h2>{current.title}</h2>
+            <p className="hero-practice-question">{current.prompt}</p>
+            <p className="hero-practice-detail">{current.detail}</p>
+          </div>
+          <div className="hero-practice-tabs" role="group" aria-label="Choose a reflection prompt">
+            {practices.map((practice, index) => (
+              <button key={practice.label} className={selected === index ? 'active' : ''} type="button" onClick={() => setSelected(index)} aria-pressed={selected === index}>
+                <practice.icon aria-hidden="true" /> {practice.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-
-      {/* Scroll Indicator */}
-      <div className="scroll-indicator">
-        <div className="scroll-arrow">
-          <BiIcons.BiChevronDown />
-        </div>
-        <span>Scroll to explore</span>
-      </div>
+      <a className="hero-scroll" href="#today-byte">Keep exploring <FiArrowDown aria-hidden="true" /></a>
     </section>
   );
 };
