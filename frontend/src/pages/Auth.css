@@ -86,3 +86,30 @@ body.auth-page.dark { background: #f5f3eb; }
   .auth-signup .auth-story-card { margin-top: 2rem; gap: 1rem; padding: 1.25rem; }
   .auth-signup .auth-story h1 { font-size: clamp(2.8rem, 5vw, 5rem); }
 }
+
+/* Carry the same soft depth into sign in and sign up. */
+.auth-story {
+  background: radial-gradient(circle at 80% 12%, rgba(255,248,221,.75), transparent 38%),
+    radial-gradient(circle at 15% 90%, rgba(134,184,146,.4), transparent 42%), #dce7d9;
+}
+.auth-story-card {
+  transform: perspective(900px) rotateY(-4deg);
+  box-shadow: 20px 25px 55px rgba(25,66,46,.14);
+  transition: transform .45s ease, box-shadow .45s ease;
+}
+.auth-story-card:hover { transform: perspective(900px) rotateY(0) translateY(-5px); box-shadow: 0 28px 60px rgba(25,66,46,.17); }
+.auth-form-container { position: relative; }
+.auth-form-container::before {
+  content: '';
+  position: absolute;
+  inset: 1rem -1.5rem;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.68);
+  background: rgba(255,255,255,.36);
+  box-shadow: 0 20px 60px rgba(35,53,46,.04);
+  pointer-events: none;
+  z-index: 0;
+}
+.auth-form-container > * { position: relative; z-index: 1; }
+@media (max-width: 540px) { .auth-form-container::before { inset: .5rem -.75rem; } }
+@media (prefers-reduced-motion: reduce) { .auth-story-card, .auth-story-card:hover { transform: none; transition: none; } }
