@@ -16,6 +16,7 @@ import Badges from './components/Badges';
 import Profile from './components/Profile';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import LandingPage from './pages/LandingPage';
 import Footer from './components/Footer';
 import { API_CONFIG } from './utils/config';
 import './app-polish.css';
@@ -73,9 +74,10 @@ const App = () => {
                   {/* Auth routes */}
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignupPage />} />
+                  <Route path="/" element={<LandingPage />} />
                 
                 {/* Protected routes */}
-                <Route path="/" element={
+                <Route path="/dashboard" element={
                   <ProtectedRoute>
                     <MainLayout>
                       <HomePage />
@@ -118,8 +120,7 @@ const App = () => {
                   </ProtectedRoute>
                 } />
                 
-                {/* Redirect any unknown routes to login */}
-                <Route path="*" element={<Navigate to="/login" />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Router>
           </StreakProvider>
