@@ -45,7 +45,7 @@ const registerUser = asyncHandler(async (req, res) => {
 });
 
 const loginUser = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
   if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ message: 'Email and password are required' });
   }
@@ -56,7 +56,7 @@ const loginUser = asyncHandler(async (req, res) => {
 });
 
 const googleAuth = asyncHandler(async (req, res) => {
-  if (typeof req.body.credential !== 'string' || !req.body.credential) {
+  if (typeof req.body?.credential !== 'string' || !req.body.credential) {
     return res.status(400).json({ message: 'Google ID token is required' });
   }
   try {
@@ -82,14 +82,17 @@ const getUserProfile = asyncHandler(async (req, res) => {
 });
 
 const updateUserProfile = asyncHandler(async (req, res) => {
-  const { firstName, lastName, email, phone, profilePicture } = req.body;
+  const { firstName, lastName, email, phone, profilePicture } = req.body || {};
   let emailChangeRequested = false;
+  if ([firstName, lastName, email, phone, profilePicture].some(value => value !== undefined && typeof value !== 'string')) {
+    return res.status(400).json({ message: 'Profile fields must be text' });
+  }
   if (typeof firstName === 'string' && (firstName.trim().length < 2 || firstName.trim().length > 25)) {
     return res.status(400).json({ message: 'First name must be between 2 and 25 characters' });
   }
   if (typeof lastName === 'string' && lastName.trim().length > 25) return res.status(400).json({ message: 'Last name cannot exceed 25 characters' });
   if (typeof phone === 'string' && phone.trim().length > 15) return res.status(400).json({ message: 'Phone number cannot exceed 15 characters' });
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return res.status(400).json({ message: 'Please provide a valid email address' });
+  if (email !== undefined && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))) return res.status(400).json({ message: 'Please provide a valid email address' });
   if (email && email.trim().toLowerCase() !== req.user.email) {
     await authRequest('/user', { method: 'PUT', token: req.authToken, body: { email: email.trim().toLowerCase() } });
     emailChangeRequested = true;
@@ -159,7 +162,7 @@ const removeProfilePicture = asyncHandler(async (req, res) => {
 });
 
 const changePassword = asyncHandler(async (req, res) => {
-  const { currentPassword, newPassword } = req.body;
+  const { currentPassword, newPassword } = req.body || {};
   if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || !currentPassword || !newPassword) {
     return res.status(400).json({ message: 'Current password and new password are required' });
   }
@@ -172,7 +175,7 @@ const changePassword = asyncHandler(async (req, res) => {
 });
 
 const refreshSession = asyncHandler(async (req, res) => {
-  if (typeof req.body.refreshToken !== 'string' || !req.body.refreshToken) {
+  if (typeof req.body?.refreshToken !== 'string' || !req.body.refreshToken) {
     return res.status(400).json({ message: 'Refresh token is required' });
   }
   const { data } = await authRequest('/token?grant_type=refresh_token', {
