@@ -62,10 +62,9 @@ const Badges = () => {
   return (
     <div className="badges-container">
       <div className="badges-header">
-        <h2>Your Badges</h2>      <div className="streak-stats">          <div className="streak-stat current">
-            <div className="streak-tooltip">
-              Answer one byte every day to maintain your streak. Streaks start at 1 when you answer today's byte!
-            </div>
+        <h2>Your Badges</h2>
+        <div className="streak-stats">
+          <div className="streak-stat current">
             <div className="streak-icon-wrapper">
               <FaIcons.FaFire className={`streak-flame ${streakData?.currentStreak > 0 ? 'active' : ''}`} />
             </div>
@@ -75,12 +74,10 @@ const Badges = () => {
                 {streakData?.currentStreak || 0}
                 <span className="stat-unit">days</span>
               </span>
+              <span className="stat-hint">Answer one Byte each day to keep it going.</span>
             </div>
           </div>
           <div className="streak-stat longest">
-            <div className="streak-tooltip">
-              Your highest consecutive daily streak. Keep answering bytes to beat your record!
-            </div>
             <div className="streak-icon-wrapper">
               <FaIcons.FaTrophy className="streak-trophy" />
             </div>
@@ -90,6 +87,7 @@ const Badges = () => {
                 {streakData?.maxStreak || 0}
                 <span className="stat-unit">days</span>
               </span>
+              <span className="stat-hint">Your personal best so far.</span>
             </div>
           </div>
         </div>
@@ -97,23 +95,45 @@ const Badges = () => {
 
       <div className="badges-grid">
         {Object.entries(badgeInfo).map(([type, info]) => {
-          const earned = streakData?.badges?.some(badge => badge.type === type);
+          const earnedBadge = streakData?.badges?.find(badge => badge.type === type);
+          const earned = Boolean(earnedBadge);
+          const threshold = BADGE_INFO[type].threshold;
+          const currentStreak = Math.max(0, streakData?.currentStreak || 0);
+          const progress = earned ? threshold : Math.min(currentStreak, threshold);
           const badgeClass = earned ? 'badge earned' : 'badge locked';
           
           return (
-            <div key={type} className={badgeClass}>
+            <article key={type} className={badgeClass}>
               <div className="badge-icon-wrapper">
                 {info.icon}
                 {!earned && <FaIcons.FaLock className="lock-icon" />}
               </div>
               <h3>{info.title}</h3>
               <p>{info.description}</p>
+              {!earned && (
+                <div className="badge-progress">
+                  <div className="badge-progress-label">
+                    <span>Progress</span>
+                    <span>{progress} / {threshold} days</span>
+                  </div>
+                  <div
+                    className="badge-progress-track"
+                    role="progressbar"
+                    aria-label={`${info.title} progress`}
+                    aria-valuemin={0}
+                    aria-valuemax={threshold}
+                    aria-valuenow={progress}
+                  >
+                    <span style={{ width: `${(progress / threshold) * 100}%` }} />
+                  </div>
+                </div>
+              )}
               {earned && (
                 <span className="earned-date">
-                  Earned: {new Date(streakData.badges.find(b => b.type === type).earnedAt).toLocaleDateString()}
+                  Earned {new Date(earnedBadge.earnedAt).toLocaleDateString()}
                 </span>
               )}
-            </div>
+            </article>
           );
         })}
       </div>

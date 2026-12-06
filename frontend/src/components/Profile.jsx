@@ -13,6 +13,8 @@ const Profile = () => {
   const { user, setUser } = useContext(AuthContext);
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const profileContainerRef = useRef(null);
+  const closeButtonRef = useRef(null);
   
   const [profileData, setProfileData] = useState({
     firstName: user?.firstName || '',
@@ -34,6 +36,62 @@ const Profile = () => {
   const [activeTab, setActiveTab] = useState('profile');
   const [isEditingPassword, setIsEditingPassword] = useState(false);
   const [editingField, setEditingField] = useState(null);
+
+  React.useEffect(() => {
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
+
+    const handleDialogKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        navigate('/');
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const focusableElements = profileContainerRef.current?.querySelectorAll(
+        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+      );
+      const visibleElements = [...(focusableElements || [])].filter((element) => element.getClientRects().length > 0);
+      const firstElement = visibleElements[0];
+      const lastElement = visibleElements[visibleElements.length - 1];
+
+      if (!firstElement || !lastElement) return;
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleDialogKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleDialogKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [navigate]);
+
+  const handleTabKeyDown = (event) => {
+    const tabIds = ['profile', 'preferences'];
+    const currentIndex = tabIds.indexOf(activeTab);
+    let nextIndex = currentIndex;
+
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabIds.length;
+    if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabIds.length) % tabIds.length;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = tabIds.length - 1;
+
+    if (nextIndex !== currentIndex) {
+      event.preventDefault();
+      const nextTab = tabIds[nextIndex];
+      setActiveTab(nextTab);
+      document.getElementById(`profile-tab-${nextTab}`)?.focus();
+    }
+  };
 
   // Handle input changes
   const handleInputChange = (e) => {
@@ -215,24 +273,36 @@ const Profile = () => {
 
   return (
     <div className="profile-page">
-      <div className="profile-container">
+      <div ref={profileContainerRef} className="profile-container" role="dialog" aria-modal="true" aria-labelledby="profile-heading">
         {/* Header with close button */}
         <div className="profile-modal-header">
-          <h1>Profile Settings</h1>
-          <button onClick={() => navigate('/')} className="close-button" aria-label="Close profile settings">
+          <h1 id="profile-heading">Profile Settings</h1>
+          <button ref={closeButtonRef} onClick={() => navigate('/')} className="close-button" aria-label="Close profile settings">
             <AiIcons.AiOutlineClose />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="profile-tabs">
+        <div className="profile-tabs" role="tablist" aria-label="Profile settings" onKeyDown={handleTabKeyDown}>
           <button 
+            id="profile-tab-profile"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'profile'}
+            aria-controls="profile-panel"
+            tabIndex={activeTab === 'profile' ? 0 : -1}
             className={`tab-button ${activeTab === 'profile' ? 'active' : ''}`}
             onClick={() => setActiveTab('profile')}
           >
             PROFILE
           </button>
           <button 
+            id="profile-tab-preferences"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'preferences'}
+            aria-controls="profile-panel"
+            tabIndex={activeTab === 'preferences' ? 0 : -1}
             className={`tab-button ${activeTab === 'preferences' ? 'active' : ''}`}
             onClick={() => setActiveTab('preferences')}
           >
@@ -241,7 +311,7 @@ const Profile = () => {
         </div>
 
         {message.text && (
-          <div className={`message ${message.type}`}>
+          <div className={`message ${message.type}`} role={message.type === 'error' ? 'alert' : 'status'} aria-live="polite">
             <div className="message-content">
               {message.type === 'success' ? (
                 <FaIcons.FaCheckCircle className="message-icon" />
@@ -253,31 +323,35 @@ const Profile = () => {
           </div>
         )}
 
-        <div className="profile-content">
+        <div
+          className="profile-content"
+          id="profile-panel"
+          role="tabpanel"
+          aria-labelledby={`profile-tab-${activeTab}`}
+          tabIndex={0}
+        >
           {activeTab === 'profile' && (
             <form onSubmit={handleSubmit} className="profile-form">
               <div className="profile-layout">
                 {/* Left side - Profile Picture */}
                 <div className="profile-picture-section">
                   <div className="profile-picture-container">
-                    {profileData.profilePicture ? (
-                      <img 
-                        src={profileData.profilePicture} 
-                        alt="Profile" 
-                        className="profile-picture clickable" 
-                        onClick={handleProfilePictureClick}
-                      />
-                    ) : (
-                      <div 
-                        className="profile-initial-avatar clickable"
-                        onClick={handleProfilePictureClick}
-                      >
-                        {getUserInitial()}
-                        <div className="upload-overlay">
-                          <BiIcons.BiCamera />
-                        </div>
-                      </div>
-                    )}
+                    <button
+                      type="button"
+                      className="profile-photo-trigger"
+                      onClick={handleProfilePictureClick}
+                      disabled={isUploading}
+                      aria-label={profileData.profilePicture ? 'Change profile photo' : 'Add profile photo'}
+                    >
+                      {profileData.profilePicture ? (
+                        <img src={profileData.profilePicture} alt="" className="profile-picture" />
+                      ) : (
+                        <span className="profile-initial-avatar" aria-hidden="true">
+                          {getUserInitial()}
+                          <span className="upload-overlay"><BiIcons.BiCamera /></span>
+                        </span>
+                      )}
+                    </button>
                     {isUploading && (
                       <div className="upload-spinner">
                         <FaIcons.FaSpinner className="spinning" />
@@ -295,6 +369,7 @@ const Profile = () => {
                   <input
                     ref={fileInputRef}
                     type="file"
+                    aria-label="Choose a profile photo"
                     accept="image/*"
                     onChange={handleFileUpload}
                     style={{ display: 'none' }}
