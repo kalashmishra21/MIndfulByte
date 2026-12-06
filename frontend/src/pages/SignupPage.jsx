@@ -1,8 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { GoogleLogin } from '@react-oauth/google';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import AuthContext from '../context/AuthContext';
-import { API_CONFIG } from '../utils/config';
 import './Auth.css';
 import * as BiIcons from 'react-icons/bi';
 import * as FaIcons from 'react-icons/fa';
@@ -274,11 +273,7 @@ const SignupPage = () => {
           <span>OR</span>
         </div>
         
-        <div className="google-btn-container">
-          {API_CONFIG.GOOGLE_CLIENT_ID ? (
-            <GoogleLogin onSuccess={handleGoogleSuccess} onError={handleGoogleError} useOneTap={false} auto_select={false} />
-          ) : <p>Google sign-in is currently unavailable. Use email and password.</p>}
-        </div>
+        <GoogleSignInButton onSuccess={handleGoogleSuccess} onError={handleGoogleError} />
         
         <p className="auth-redirect">
           Already have an account? <Link to="/login">Log in</Link>

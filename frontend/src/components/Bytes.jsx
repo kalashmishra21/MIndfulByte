@@ -234,7 +234,7 @@ const Bytes = () => {
   if (!user) return <div className="bytes-error">Please log in to view today's byte.</div>;
 
   return (
-    <section className="bytes-section">
+    <section className="bytes-section" id="today-byte">
       {showStreakAlert && streak.currentStreak > 0 && (
         <div className="streak-alert">
           <FaIcons.FaFire className="streak-icon" />
