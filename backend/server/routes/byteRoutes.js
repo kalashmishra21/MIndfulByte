@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { validateByteData } = require('../middleware/validation');
+const { protect } = require('../middleware/authMiddleware');
 const {
   createByte,
   getTodayByte,
@@ -9,7 +10,10 @@ const {
 } = require('../controllers/byteControllers');
 
 // Create a new byte
-router.post('/', validateByteData, createByte);
+router.post('/', protect, (req, res, next) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ message: 'Admin access required' });
+  next();
+}, validateByteData, createByte);
 
 // Get today's byte
 router.get('/today', getTodayByte);
