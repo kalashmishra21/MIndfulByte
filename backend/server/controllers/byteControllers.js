@@ -1,128 +1,92 @@
 const asyncHandler = require('express-async-handler');
-const Byte = require('../models/Byte');
+const { restRequest } = require('../config/supabase');
 
-// @desc    Create a new byte
-// @route   POST /api/byte
-// @access  Public
-const createByte = asyncHandler(async (req, res) => {
-  const byte = await Byte.create(req.body);
-  res.status(201).json({
-    success: true,
-    data: byte,
-  });
+const serializeByte = row => row && ({
+  _id: row.id,
+  title: row.title,
+  summary: row.summary,
+  example: row.example,
+  category: row.category,
+  datePublished: row.date_published,
+  quiz: {
+    question: row.quiz_question,
+    options: row.quiz_options,
+    correctAnswer: row.quiz_correct_answer,
+  },
+  tags: row.tags || [],
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
 });
 
-// @desc    Get today's byte
-// @route   GET /api/byte/today
-// @access  Public
-const getTodayByte = asyncHandler(async (req, res) => {
-  // Get today's date (start and end)
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-
-  // Find byte published today
-  const byte = await Byte.findOne({
-    datePublished: {
-      $gte: today,
-      $lt: tomorrow,
-    },
-  }).sort({ datePublished: -1 });
-
-  if (!byte) {
-    // If no byte for today, get the most recent one
-    const latestByte = await Byte.findOne().sort({ datePublished: -1 });
-    
-    if (!latestByte) {
-      res.status(404);
-      throw new Error('No bytes found');
-    }
-    
-    return res.status(200).json({
-      success: true,
-      data: latestByte,
-      message: 'No byte for today, showing the most recent one',
-    });
-  }
-
-  res.status(200).json({
-    success: true,
-    data: byte,
-  });
+const toDatabaseByte = byte => ({
+  title: byte.title,
+  summary: byte.summary,
+  example: byte.example,
+  category: byte.category,
+  ...(byte.datePublished ? { date_published: byte.datePublished } : {}),
+  quiz_question: byte.quiz.question,
+  quiz_options: byte.quiz.options,
+  quiz_correct_answer: byte.quiz.correctAnswer,
+  tags: byte.tags || [],
 });
 
-// @desc    Get all bytes
-// @route   GET /api/byte
-// @access  Public
-const getAllBytes = asyncHandler(async (req, res) => {
-  // Extract query parameters
-  const { category, tag, chunkCount = 1 } = req.query;
-  
-  // Set fixed page size
-  const pageSize = 6;
-  const page = Math.max(1, parseInt(chunkCount, 10) || 1);
-  
-  // Build filter object
-  const filter = {};
-  
-  // Add category filter with partial matching if provided
-  if (category) {
-    // Use regex for case-insensitive partial matching
-    filter.category = { $regex: category, $options: 'i' };
-  }
-  
-  // Add tag filter with partial matching if provided
-  if (tag) {
-    // Use regex for case-insensitive partial matching in array field
-    filter.tags = { $elemMatch: { $regex: tag, $options: 'i' } };
-  }
-  
-  // Independent reads run together rather than adding four network round trips.
-  const [totalCount, bytes, allCategories, allTags] = await Promise.all([
-    Byte.countDocuments(filter),
-    Byte.find(filter).sort({ datePublished: -1 }).skip((page - 1) * pageSize).limit(pageSize).lean(),
-    Byte.distinct('category'),
-    Byte.distinct('tags'),
-  ]);
-  const totalPages = Math.ceil(totalCount / pageSize);
-
-  res.status(200).json({
-    success: true,
-    data: bytes,
-    pagination: {
-      totalCount,
-      totalPages,
-      currentPage: page,
-      pageSize
-    },
-    metadata: {
-      categories: allCategories,
-      tags: allTags
-    }
-  });
-});
-
-// @desc    Get byte by ID
-// @route   GET /api/byte/:id
-// @access  Public
-const getByteById = asyncHandler(async (req, res) => {
-  const byte = await Byte.findById(req.params.id);
-
-  if (!byte) {
-    res.status(404);
-    throw new Error(`Byte not found with id: ${req.params.id}`);
-  }
-
-  res.status(200).json({
-    success: true,
-    data: byte,
-  });
-});
-
-module.exports = {
-  createByte,
-  getTodayByte,
-  getAllBytes,
-  getByteById,
+const findBytes = async (query, options = {}) => {
+  const { data } = await restRequest(`/bytes?${query}`, options);
+  return data || [];
 };
+
+const createByte = asyncHandler(async (req, res) => {
+  const { data } = await restRequest('/bytes', {
+    method: 'POST', token: req.authToken,
+    headers: { Prefer: 'return=representation' }, body: toDatabaseByte(req.body),
+  });
+  res.status(201).json({ success: true, data: serializeByte(data?.[0]) });
+});
+
+const getTodayByte = asyncHandler(async (req, res) => {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  const start = encodeURIComponent(today.toISOString());
+  const end = encodeURIComponent(tomorrow.toISOString());
+  let rows = await findBytes(`select=*&date_published=gte.${start}&date_published=lt.${end}&order=date_published.desc&limit=1`);
+  let message;
+  if (!rows.length) {
+    rows = await findBytes('select=*&order=date_published.desc&limit=1');
+    message = 'No byte for today, showing the most recent one';
+  }
+  if (!rows.length) return res.status(404).json({ message: 'No bytes found' });
+  res.json({ success: true, data: serializeByte(rows[0]), ...(message ? { message } : {}) });
+});
+
+const getAllBytes = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number.parseInt(req.query.chunkCount, 10) || 1);
+  const pageSize = 6;
+  const query = new URLSearchParams({ select: '*', order: 'date_published.desc' });
+  if (req.query.category) query.set('category', `ilike.*${String(req.query.category).replace(/[,*()]/g, '')}*`);
+  if (req.query.tag) query.set('tags', `cs.{${String(req.query.tag).replace(/[{},]/g, '')}}`);
+
+  const { data, headers } = await restRequest(`/bytes?${query}`, {
+    headers: { Range: `${(page - 1) * pageSize}-${page * pageSize - 1}`, 'Range-Unit': 'items', Prefer: 'count=exact' },
+  });
+  const count = Number(headers.get('content-range')?.split('/')[1]) || 0;
+  const metadataRows = await findBytes('select=category,tags&limit=1000');
+  const categories = [...new Set(metadataRows.map(row => row.category).filter(Boolean))].sort();
+  const tags = [...new Set(metadataRows.flatMap(row => row.tags || []))].sort();
+  res.json({
+    success: true,
+    data: (data || []).map(serializeByte),
+    pagination: { totalCount: count, totalPages: Math.ceil(count / pageSize), currentPage: page, pageSize },
+    metadata: { categories, tags },
+  });
+});
+
+const getByteById = asyncHandler(async (req, res) => {
+  const id = encodeURIComponent(req.params.id);
+  const rows = await findBytes(`select=*&id=eq.${id}&limit=1`);
+  if (!rows.length) return res.status(404).json({ message: `Byte not found with id: ${req.params.id}` });
+  res.json({ success: true, data: serializeByte(rows[0]) });
+});
+
+module.exports = { createByte, getTodayByte, getAllBytes, getByteById, serializeByte };

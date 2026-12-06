@@ -1,85 +1,48 @@
-const Bookmark = require('../models/Bookmark');
-const Byte = require('../models/Byte');
 const asyncHandler = require('express-async-handler');
+const { restRequest } = require('../config/supabase');
+const { serializeByte } = require('./byteControllers');
 
-// Add a bookmark
+const serializeBookmark = row => ({
+  _id: row.id,
+  user: row.user_id,
+  byte: serializeByte(row.byte),
+  createdAt: row.created_at,
+});
+
 exports.addBookmark = asyncHandler(async (req, res) => {
   const { byteId } = req.body;
-  const userId = req.user._id;
-
-  // Check if byte exists
-  const byte = await Byte.findById(byteId);
-  if (!byte) {
-    res.status(404);
-    throw new Error('Byte not found');
-  }
-
-  // Check if already bookmarked
-  const existingBookmark = await Bookmark.findOne({ user: userId, byte: byteId });
-  if (existingBookmark) {
-    res.status(400);
-    throw new Error('Byte already bookmarked');
-  }
-
-  // Create new bookmark
-  const bookmark = await Bookmark.create({
-    user: userId,
-    byte: byteId
+  if (typeof byteId !== 'string') return res.status(400).json({ message: 'Byte ID is required' });
+  const { data: bytes } = await restRequest(`/bytes?id=eq.${encodeURIComponent(byteId)}&select=id&limit=1`);
+  if (!bytes?.length) return res.status(404).json({ message: 'Byte not found' });
+  const { data } = await restRequest('/bookmarks?select=*,byte:bytes(*)', {
+    method: 'POST', token: req.authToken,
+    headers: { Prefer: 'return=representation' },
+    body: { user_id: req.user._id, byte_id: byteId },
   });
-
-  const populatedBookmark = await Bookmark.findById(bookmark._id)
-    .populate('byte');
-
-  res.status(201).json({
-    success: true,
-    data: populatedBookmark
-  });
+  res.status(201).json({ success: true, data: serializeBookmark(data?.[0]) });
 });
 
-// Remove a bookmark
 exports.removeBookmark = asyncHandler(async (req, res) => {
-  const { byteId } = req.params;
-  const userId = req.user._id;
-
-  const bookmark = await Bookmark.findOneAndDelete({ 
-    user: userId, 
-    byte: byteId 
+  const query = new URLSearchParams({ user_id: `eq.${req.user._id}`, byte_id: `eq.${req.params.byteId}`, select: 'id' });
+  const { data } = await restRequest(`/bookmarks?${query}`, {
+    method: 'DELETE', token: req.authToken, headers: { Prefer: 'return=representation' },
   });
-  
-  if (!bookmark) {
-    res.status(404);
-    throw new Error('Bookmark not found');
-  }
-
-  res.json({
-    success: true,
-    message: 'Bookmark removed successfully'
-  });
+  if (!data?.length) return res.status(404).json({ message: 'Bookmark not found' });
+  res.json({ success: true, message: 'Bookmark removed successfully' });
 });
 
-// Get user's bookmarks
 exports.getUserBookmarks = asyncHandler(async (req, res) => {
-  const userId = req.user._id;
-
-  const bookmarks = await Bookmark.find({ user: userId })
-    .populate('byte')
-    .sort({ createdAt: -1 });
-
-  res.json({
-    success: true,
-    data: bookmarks
+  const query = new URLSearchParams({
+    user_id: `eq.${req.user._id}`, select: '*,byte:bytes(*)', order: 'created_at.desc',
   });
+  const { data } = await restRequest(`/bookmarks?${query}`, { token: req.authToken });
+  res.json({ success: true, data: (data || []).map(serializeBookmark) });
 });
 
-// Check if byte is bookmarked
 exports.isBookmarked = asyncHandler(async (req, res) => {
-  const { byteId } = req.params;
-  const userId = req.user._id;
-
-  const bookmark = await Bookmark.findOne({ user: userId, byte: byteId });
-  
-  res.json({
-    success: true,
-    isBookmarked: !!bookmark
+  const query = new URLSearchParams({
+    user_id: `eq.${req.user._id}`, byte_id: `eq.${req.params.byteId}`, select: 'id', limit: '1',
   });
+  const { data } = await restRequest(`/bookmarks?${query}`, { token: req.authToken });
+  res.json({ success: true, isBookmarked: Boolean(data?.length) });
 });

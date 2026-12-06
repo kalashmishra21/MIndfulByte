@@ -84,7 +84,9 @@ const SignupPage = () => {
         password,
       });
 
-      if (userData) {
+      if (userData?.requiresEmailConfirmation) {
+        setSuccessMessage(userData.message || 'Check your email to confirm your account before signing in.');
+      } else if (userData?.token) {
         setSuccessMessage('Account created successfully! Redirecting...');
         navigate('/', { replace: true });
       }

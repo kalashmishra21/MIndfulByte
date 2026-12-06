@@ -12,12 +12,10 @@ services:
         value: production
       - key: NODE_VERSION
         value: 22
-      - key: MONGO_URI
-        sync: false
-      - key: JWT_SECRET
-        sync: false
-      - key: GOOGLE_CLIENT_ID
-        sync: false
+      - key: SUPABASE_URL
+        value: https://esrahkpsdjzxyjakynwi.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_KCJIWP1zwkT0cedNk8ypbA_wr0NciPz
       - key: FRONTEND_URL
         value: https://mindfulbyte-frontend.onrender.com
   - type: web

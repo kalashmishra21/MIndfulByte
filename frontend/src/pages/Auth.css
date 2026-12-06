@@ -68,8 +68,9 @@ body.auth-page { padding-top: 0; background: #f5f3eb; }
 body.auth-page.dark { background: #f5f3eb; }
 @media (max-width: 900px) { .auth-container { grid-template-columns: 1fr; } .auth-story { padding: 3rem 2rem; min-height: 320px; } .auth-story h1 { font-size: clamp(2.6rem, 8vw, 4rem); max-width: 650px; } .auth-story-card { display: none; } .auth-form-container { padding: 2.5rem 0 4rem; } .auth-header .logo { margin-bottom: 2rem; } }
 @media (max-width: 540px) { .auth-story { min-height: 240px; padding: 2rem 1.5rem; } .auth-story h1 { margin: .65rem 0; font-size: 2.6rem; } .auth-story > p { font-size: .92rem; line-height: 1.5; } .auth-form-container { width: min(100% - 3rem, 460px); } }
-@media (prefers-reduced-motion: reduce) { .auth-button, .form-input { transition: none; } .auth-button:hover:not(:disabled) { transform: none; } }
-.google-btn-container { width: 100%; max-width: 400px; margin-inline: auto; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .auth-button, .form-input, .google-btn-container { transition: none; } .auth-button:hover:not(:disabled) { transform: none; } }
+.google-btn-container { width: 100%; max-width: 400px; margin-inline: auto; min-height: 44px; padding: 2px; overflow: hidden; border: 1px solid #d8e0d8; border-radius: 12px; background: #fffefa; box-shadow: 0 5px 16px rgba(25,66,46,.06); transition: border-color .2s, box-shadow .2s; }
+.google-btn-container:hover, .google-btn-container:focus-within { border-color: #9eb6a4; box-shadow: 0 8px 20px rgba(25,66,46,.1); }
 .google-btn-container > div { width: 100%; }
 .google-btn-container iframe { max-width: 100% !important; }
 .auth-signup .auth-form-container { padding-block: clamp(1.25rem, 3vh, 2rem); }

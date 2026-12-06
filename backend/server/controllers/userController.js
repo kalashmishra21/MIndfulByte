@@ -1,324 +1,192 @@
 const asyncHandler = require('express-async-handler');
-const User = require('../models/User');
-const jwt = require('jsonwebtoken');
-const { OAuth2Client } = require('google-auth-library');
+const { authRequest, publicUrl, restRequest, storageRequest } = require('../config/supabase');
 
-const oauth2Client = new OAuth2Client();
-
-// Generate JWT
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: '30d',
-  });
+const getProfile = async (id, token) => {
+  const query = new URLSearchParams({ id: `eq.${id}`, select: '*', limit: '1' });
+  const { data } = await restRequest(`/profiles?${query}`, { token });
+  return data?.[0] || null;
 };
 
-// Helper function to convert relative URLs to full URLs
-const getFullImageUrl = (imagePath, req) => {
-  if (!imagePath) return null;
-  
-  // If it's already a full URL (starts with http), return as is
-  if (imagePath.startsWith('http')) {
-    return imagePath;
-  }
-  
-  // If it's a relative path, convert to full URL
-  const baseUrl = process.env.BACKEND_URL || `${req.protocol}://${req.get('host')}`;
-  return `${baseUrl}${imagePath}`;
-};
-
-// @desc    Register a new user
-// @route   POST /api/users
-// @access  Public
-const registerUser = asyncHandler(async (req, res) => {
-  const { firstName, lastName, password } = req.body;
-  const email = req.body.email.trim().toLowerCase();
-
-  // Check if user exists
-  const userExists = await User.findOne({ email });
-
-  if (userExists) {
-    res.status(400);
-    throw new Error('User already exists');
-  }
-
-  // Create user
-  const user = await User.create({
-    firstName,
-    lastName,
-    email,
-    password,
-  });
-
-  if (user) {
-    res.status(201).json({
-      _id: user._id,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      email: user.email,
-      token: generateToken(user._id),
-    });
-  } else {
-    res.status(400);
-    throw new Error('Invalid user data');
-  }
+const profileResponse = (profile, session) => ({
+  _id: profile.id,
+  firstName: profile.first_name,
+  lastName: profile.last_name,
+  email: profile.email,
+  ...(profile.phone ? { phone: profile.phone } : {}),
+  ...(profile.profile_picture ? { profilePicture: profile.profile_picture } : {}),
+  role: profile.role,
+  token: session.access_token,
+  refreshToken: session.refresh_token,
+  expiresAt: Date.now() + (session.expires_in || 3600) * 1000,
 });
 
-// @desc    Auth user & get token
-// @route   POST /api/users/login
-// @access  Public
+const completeSignIn = async (req, res, session, status = 200) => {
+  if (!session?.access_token || !session.user?.id) {
+    return res.status(202).json({
+      requiresEmailConfirmation: true,
+      message: 'Check your email to confirm your account before signing in.',
+    });
+  }
+  const profile = await getProfile(session.user.id, session.access_token);
+  if (!profile) return res.status(503).json({ message: 'Your profile is still being prepared. Please retry shortly.' });
+  return res.status(status).json(profileResponse(profile, session));
+};
+
+const registerUser = asyncHandler(async (req, res) => {
+  const { firstName, lastName = '', email, password } = req.body;
+  const { data } = await authRequest('/signup', {
+    method: 'POST',
+    body: {
+      email: email.trim().toLowerCase(), password,
+      data: { first_name: firstName.trim(), last_name: lastName.trim(), full_name: `${firstName.trim()} ${lastName.trim()}`.trim() },
+    },
+  });
+  return completeSignIn(req, res, data, 201);
+});
+
 const loginUser = asyncHandler(async (req, res) => {
-  const { password } = req.body;
-  if (typeof req.body.email !== 'string' || typeof password !== 'string' || !password) {
+  const { email, password } = req.body;
+  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ message: 'Email and password are required' });
   }
-  const email = req.body.email.trim().toLowerCase();
-
-  // Check for user email and explicitly select password field
-  const user = await User.findOne({ email }).select('+password');
-
-  if (!user) {
-    res.status(401);
-    throw new Error('No account found with this email. Please sign up.');
-  }
-
-  // Check if user has a password (not a Google-only user)
-  if (!user.password) {
-    res.status(401);
-    throw new Error('This account was created with Google. Please sign in with Google.');
-  }
-
-  if (!(await user.matchPassword(password))) {
-    res.status(401);
-    throw new Error('Invalid password');
-  }
-
-  res.json({
-    _id: user._id,
-    firstName: user.firstName,
-    lastName: user.lastName,
-    email: user.email,
-    token: generateToken(user._id),
+  const { data } = await authRequest('/token?grant_type=password', {
+    method: 'POST', body: { email: email.trim().toLowerCase(), password },
   });
+  return completeSignIn(req, res, data);
 });
 
-// @desc    Google OAuth login/register
-// @route   POST /api/users/google
-// @access  Public
 const googleAuth = asyncHandler(async (req, res) => {
-  if (!process.env.GOOGLE_CLIENT_ID) {
-    return res.status(503).json({ message: 'Google sign-in is not configured. Use email and password.' });
-  }
   if (typeof req.body.credential !== 'string' || !req.body.credential) {
     return res.status(400).json({ message: 'Google ID token is required' });
   }
-  let payload;
   try {
-    const ticket = await oauth2Client.verifyIdToken({
-      idToken: req.body.credential,
-      audience: process.env.GOOGLE_CLIENT_ID,
+    const { data } = await authRequest('/token?grant_type=id_token', {
+      method: 'POST', body: { provider: 'google', id_token: req.body.credential },
     });
-    payload = ticket.getPayload();
-  } catch {
-    return res.status(401).json({ message: 'Invalid or expired Google credential. Please sign in again.' });
-  }
-  if (!payload?.sub || !payload.email || payload.email_verified !== true) {
-    return res.status(401).json({ message: 'A verified Google email is required' });
-  }
-  const email = payload.email.trim().toLowerCase();
-  let user = await User.findOne({ googleId: payload.sub });
-  if (!user) {
-    user = await User.findOne({ email });
-    if (user && (user.googleId || (!email.endsWith('@gmail.com') && !payload.hd))) {
-      return res.status(409).json({ message: 'Use your existing sign-in method for this account.' });
+    return completeSignIn(req, res, data);
+  } catch (error) {
+    if (error.status === 400 && /provider.*(disabled|not enabled|not configured)/i.test(error.message)) {
+      error.message = 'Google sign-in is not configured in Supabase yet. Add the Google OAuth client in Authentication settings.';
     }
-    if (user) {
-      user.googleId = payload.sub;
-      user.profilePicture = user.profilePicture || payload.picture;
-      await user.save();
-    } else {
-      user = await User.create({
-        email, googleId: payload.sub,
-        firstName: (payload.given_name || payload.name || email.split('@')[0]).slice(0, 25),
-        lastName: (payload.family_name || '').slice(0, 25),
-        profilePicture: payload.picture,
-      });
-    }
+    throw error;
   }
-  res.json({
-    _id: user._id, firstName: user.firstName, lastName: user.lastName,
-    email: user.email, profilePicture: getFullImageUrl(user.profilePicture, req),
-    token: generateToken(user._id),
-  });
 });
 
-// @desc    Get user profile
-// @route   GET /api/users/profile
-// @access  Private
 const getUserProfile = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id);
-
-  if (user) {
-    res.json({
-      _id: user._id,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      email: user.email,
-      phone: user.phone,
-      profilePicture: getFullImageUrl(user.profilePicture, req),
-    });
-  } else {
-    res.status(404);
-    throw new Error('User not found');
-  }
+  const profile = await getProfile(req.user._id, req.authToken);
+  if (!profile) return res.status(404).json({ message: 'User not found' });
+  res.json({
+    _id: profile.id, firstName: profile.first_name, lastName: profile.last_name,
+    email: profile.email, phone: profile.phone, profilePicture: profile.profile_picture,
+  });
 });
 
-// @desc    Update user profile
-// @route   PUT /api/users/profile
-// @access  Private
 const updateUserProfile = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id);
-
-  if (!user) {
-    res.status(404);
-    throw new Error('User not found');
-  }
-
   const { firstName, lastName, email, phone, profilePicture } = req.body;
-
-  // Check if email is being changed and if it already exists
-  if (email && email !== user.email) {
-    const emailExists = await User.findOne({ email });
-    if (emailExists) {
-      res.status(400);
-      throw new Error('Email already in use');
-    }
+  let emailChangeRequested = false;
+  if (typeof firstName === 'string' && (firstName.trim().length < 2 || firstName.trim().length > 25)) {
+    return res.status(400).json({ message: 'First name must be between 2 and 25 characters' });
   }
-
-  // Update user fields
-  user.firstName = firstName || user.firstName;
-  user.lastName = lastName || user.lastName;
-  user.email = email || user.email;
-  user.phone = phone || user.phone;
-  user.profilePicture = profilePicture || user.profilePicture;
-
-  const updatedUser = await user.save();
-
-  res.json({
-    _id: updatedUser._id,
-    firstName: updatedUser.firstName,
-    lastName: updatedUser.lastName,
-    email: updatedUser.email,
-    phone: updatedUser.phone,
-    profilePicture: getFullImageUrl(updatedUser.profilePicture, req),
-  });
+  if (typeof lastName === 'string' && lastName.trim().length > 25) return res.status(400).json({ message: 'Last name cannot exceed 25 characters' });
+  if (typeof phone === 'string' && phone.trim().length > 15) return res.status(400).json({ message: 'Phone number cannot exceed 15 characters' });
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return res.status(400).json({ message: 'Please provide a valid email address' });
+  if (email && email.trim().toLowerCase() !== req.user.email) {
+    await authRequest('/user', { method: 'PUT', token: req.authToken, body: { email: email.trim().toLowerCase() } });
+    emailChangeRequested = true;
+  }
+  const changes = {};
+  if (typeof firstName === 'string') changes.first_name = firstName.trim();
+  if (typeof lastName === 'string') changes.last_name = lastName.trim();
+  if (typeof phone === 'string') changes.phone = phone.trim();
+  if (typeof profilePicture === 'string') changes.profile_picture = profilePicture;
+  if (Object.keys(changes).length) {
+    const query = new URLSearchParams({ id: `eq.${req.user._id}`, select: '*' });
+    const { data } = await restRequest(`/profiles?${query}`, {
+      method: 'PATCH', token: req.authToken,
+      headers: { Prefer: 'return=representation' }, body: changes,
+    });
+    if (!data?.length) return res.status(404).json({ message: 'User not found' });
+    const updated = data[0];
+    return res.json({
+      _id: updated.id, firstName: updated.first_name, lastName: updated.last_name,
+      email: updated.email, phone: updated.phone, profilePicture: updated.profile_picture,
+      ...(emailChangeRequested && updated.email !== email.trim().toLowerCase()
+        ? { message: 'Profile updated. Check your new email to confirm the address change.' }
+        : {}),
+    });
+  }
+  return getUserProfile(req, res);
 });
 
-// @desc    Upload profile picture
-// @route   POST /api/users/upload-profile-picture
-// @access  Private
 const uploadProfilePicture = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id);
-
-  if (!user) {
-    res.status(404);
-    throw new Error('User not found');
-  }
-
-  if (!req.file) {
-    res.status(400);
-    throw new Error('No file uploaded');
-  }
-
-  // Get the base URL for the backend
-  const baseUrl = process.env.BACKEND_URL || `${req.protocol}://${req.get('host')}`;
-  
-  // Create full URL for the uploaded file
-  const profilePictureUrl = `${baseUrl}/uploads/profiles/${req.file.filename}`;
-  
-  user.profilePicture = profilePictureUrl;
-  const updatedUser = await user.save();
-
-  res.json({
-    profilePictureUrl: updatedUser.profilePicture,
-    message: 'Profile picture uploaded successfully'
+  if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
+  const extensionByType = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const extension = extensionByType[req.file.mimetype];
+  if (!extension) return res.status(400).json({ message: 'Choose a JPG, PNG, or WebP image' });
+  const filename = `${req.user._id}/${Date.now()}-${require('node:crypto').randomUUID()}.${extension}`;
+  const path = `/object/profile-photos/${filename}`;
+  await storageRequest(path, {
+    method: 'POST', token: req.authToken,
+    headers: { 'Content-Type': req.file.mimetype, 'x-upsert': 'false' }, body: req.file.buffer,
   });
+  const url = publicUrl(`profile-photos/${filename}`);
+  const query = new URLSearchParams({ id: `eq.${req.user._id}` });
+  await restRequest(`/profiles?${query}`, {
+    method: 'PATCH', token: req.authToken, headers: { Prefer: 'return=minimal' },
+    body: { profile_picture: url },
+  });
+  res.json({ profilePictureUrl: url, message: 'Profile picture uploaded successfully' });
 });
 
-// @desc    Remove profile picture
-// @route   DELETE /api/users/remove-profile-picture
-// @access  Private
 const removeProfilePicture = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id);
-
-  if (!user) {
-    res.status(404);
-    throw new Error('User not found');
+  const current = req.user.profilePicture || '';
+  const marker = '/object/public/profile-photos/';
+  const index = current.indexOf(marker);
+  if (index >= 0) {
+    const objectPath = decodeURIComponent(current.slice(index + marker.length));
+    await storageRequest('/object/profile-photos', {
+      method: 'DELETE', token: req.authToken, body: { prefixes: [objectPath] },
+    }).catch(error => {
+      if (![404, 400].includes(error.status)) throw error;
+    });
   }
-
-  // Reset to default avatar
-  user.profilePicture = `https://ui-avatars.com/api/?name=${user.firstName}+${user.lastName}&background=0D8ABC&color=fff`;
-  
-  const updatedUser = await user.save();
-
-  res.json({
-    profilePictureUrl: updatedUser.profilePicture,
-    message: 'Profile picture removed successfully'
+  const query = new URLSearchParams({ id: `eq.${req.user._id}` });
+  await restRequest(`/profiles?${query}`, {
+    method: 'PATCH', token: req.authToken, headers: { Prefer: 'return=minimal' },
+    body: { profile_picture: null },
   });
+  res.json({ profilePictureUrl: null, message: 'Profile picture removed successfully' });
 });
 
-// @desc    Change user password
-// @route   PUT /api/users/change-password
-// @access  Private
 const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
-
-  // Validate input
-  if (!currentPassword || !newPassword) {
-    res.status(400);
-    throw new Error('Current password and new password are required');
+  if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || !currentPassword || !newPassword) {
+    return res.status(400).json({ message: 'Current password and new password are required' });
   }
-
-  if (newPassword.length < 6) {
-    res.status(400);
-    throw new Error('New password must be at least 6 characters long');
-  }
-
-  // Get user with password field
-  const user = await User.findById(req.user._id).select('+password');
-
-  if (!user) {
-    res.status(404);
-    throw new Error('User not found');
-  }
-
-  // Check if user has a password (not a Google-only user)
-  if (!user.password) {
-    res.status(400);
-    throw new Error('Cannot change password for Google-authenticated accounts');
-  }
-
-  // Verify current password
-  if (!(await user.matchPassword(currentPassword))) {
-    res.status(401);
-    throw new Error('Current password is incorrect');
-  }
-
-  // Update password
-  user.password = newPassword;
-  await user.save();
-
-  res.json({
-    message: 'Password updated successfully'
+  if (newPassword.length < 6) return res.status(400).json({ message: 'New password must be at least 6 characters long' });
+  await authRequest('/token?grant_type=password', {
+    method: 'POST', body: { email: req.user.email, password: currentPassword },
   });
+  await authRequest('/user', { method: 'PUT', token: req.authToken, body: { password: newPassword } });
+  res.json({ message: 'Password updated successfully' });
+});
+
+const refreshSession = asyncHandler(async (req, res) => {
+  if (typeof req.body.refreshToken !== 'string' || !req.body.refreshToken) {
+    return res.status(400).json({ message: 'Refresh token is required' });
+  }
+  const { data } = await authRequest('/token?grant_type=refresh_token', {
+    method: 'POST', body: { refresh_token: req.body.refreshToken },
+  });
+  return completeSignIn(req, res, data);
+});
+
+const logoutUser = asyncHandler(async (req, res) => {
+  await authRequest('/logout', { method: 'POST', token: req.authToken });
+  res.status(204).end();
 });
 
 module.exports = {
-  registerUser,
-  loginUser,
-  googleAuth,
-  getUserProfile,
-  updateUserProfile,
-  uploadProfilePicture,
-  removeProfilePicture,
-  changePassword,
+  registerUser, loginUser, googleAuth, getUserProfile, updateUserProfile,
+  uploadProfilePicture, removeProfilePicture, changePassword, refreshSession, logoutUser,
 };

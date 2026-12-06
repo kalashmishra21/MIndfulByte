@@ -1,19 +1,33 @@
-const jwt = require('jsonwebtoken');
 const asyncHandler = require('express-async-handler');
-const User = require('../models/User');
+const { authRequest, restRequest } = require('../config/supabase');
+
 const protect = asyncHandler(async (req, res, next) => {
   const header = req.headers.authorization || '';
   if (!header.startsWith('Bearer ')) return res.status(401).json({ message: 'Not authorized, no token' });
-  if (!process.env.JWT_SECRET) return res.status(503).json({ message: 'Authentication is not configured' });
-  let decoded;
-  try { decoded = jwt.verify(header.slice(7), process.env.JWT_SECRET); }
-  catch { return res.status(401).json({ message: 'Not authorized, invalid or expired token' }); }
-  if (typeof decoded.id !== 'string' || !/^[a-f0-9]{24}$/i.test(decoded.id)) {
-    return res.status(401).json({ message: 'Not authorized, invalid token' });
+  const token = header.slice(7);
+  let authUser;
+  try {
+    ({ data: authUser } = await authRequest('/user', { token }));
+  } catch (error) {
+    if ([401, 403].includes(error.status)) return res.status(401).json({ message: 'Not authorized, invalid or expired token' });
+    throw error;
   }
-  const user = await User.findById(decoded.id).select('-password');
-  if (!user) return res.status(401).json({ message: 'Not authorized, user not found' });
-  req.user = user;
+  if (!authUser?.id) return res.status(401).json({ message: 'Not authorized, invalid token' });
+
+  const { data: profiles } = await restRequest(`/profiles?id=eq.${encodeURIComponent(authUser.id)}&select=*&limit=1`, { token });
+  if (!profiles?.length) return res.status(401).json({ message: 'Not authorized, profile not found' });
+  const profile = profiles[0];
+  req.authToken = token;
+  req.user = {
+    _id: profile.id,
+    firstName: profile.first_name,
+    lastName: profile.last_name,
+    email: profile.email,
+    phone: profile.phone,
+    profilePicture: profile.profile_picture,
+    role: profile.role,
+  };
   next();
 });
+
 module.exports = { protect };

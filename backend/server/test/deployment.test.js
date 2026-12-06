@@ -14,3 +14,9 @@ test('Vercel backend config does not contain database or signing credentials', (
   assert.equal(config.env.MONGO_URI, undefined);
   assert.equal(config.env.JWT_SECRET, undefined);
 });
+test('Render uses the MindfulByte Supabase project without a server secret key', () => {
+  const config = fs.readFileSync(path.join(root, 'render.yaml'), 'utf8');
+  assert.match(config, /SUPABASE_URL/);
+  assert.match(config, /SUPABASE_PUBLISHABLE_KEY/);
+  assert.doesNotMatch(config, /MONGO_URI|JWT_SECRET|SERVICE_ROLE_KEY/);
+});
