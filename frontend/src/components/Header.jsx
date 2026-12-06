@@ -140,13 +140,13 @@ const Header = () => {
       )}
       
       <div className="header-left">
-        <Link to="/" className="logo">
+        <Link to="/dashboard" className="logo">
           <BiIcons.BiCalendarCheck className="logo-icon" />
           <h1>MindfulByte</h1>
         </Link>
         
         <nav className="nav-links" aria-label="Main navigation">
-          <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} aria-label="Home">
+          <NavLink to="/dashboard" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} aria-label="Home">
             <BiIcons.BiHomeAlt />
             <span>Home</span>
           </NavLink>
