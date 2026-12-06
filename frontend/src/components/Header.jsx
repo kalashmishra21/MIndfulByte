@@ -16,19 +16,9 @@ const Header = () => {
   const { isDark, toggleTheme } = useTheme();
   const [showBadgeNotification, setShowBadgeNotification] = useState(false);
   const [newBadge, setNewBadge] = useState(null);
-  const [isAnimating, setIsAnimating] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
-  const prevStreakRef = useRef(streak.currentStreak);
-
-  const getStreakMessage = (days) => {
-    if (days === 0) return "Start your streak!";
-    if (days === 1) return "Great start!";
-    if (days < 7) return `${days} days strong!`;
-    if (days < 30) return `${days} days amazing!`;
-    return `${days} days incredible!`;
-  };
 
   // Check for new badges on component mount
   useEffect(() => {
@@ -143,7 +133,7 @@ const Header = () => {
       <div className="header-left">
         <Link to="/" className="logo">
           <BiIcons.BiCalendarCheck className="logo-icon" />
-          <h1>DailyByte</h1>
+          <h1>MindfulByte</h1>
         </Link>
         
         <nav className="nav-links">

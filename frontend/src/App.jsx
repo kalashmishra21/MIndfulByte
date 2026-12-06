@@ -18,6 +18,7 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import Footer from './components/Footer';
 import { API_CONFIG } from './utils/config';
+import './app-polish.css';
 
 // Protected route component
 const ProtectedRoute = ({ children }) => {
