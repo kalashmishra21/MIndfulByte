@@ -1,91 +1,80 @@
-const Streak = require('../models/Streak');
 const asyncHandler = require('express-async-handler');
+const { restRequest } = require('../config/supabase');
 const { BADGE_TYPES } = require('../utils/constants');
 
-const checkAndAwardBadges = async (streak) => {
-  const existingBadges = new Set(streak.badges.map(badge => badge.type));
-  const newBadges = [];
-
-  if (streak.currentStreak >= 30 && !existingBadges.has(BADGE_TYPES.MONTH_STREAK)) {
-    newBadges.push({ type: BADGE_TYPES.MONTH_STREAK });
-  }
-  if (streak.currentStreak >= 15 && !existingBadges.has(BADGE_TYPES.BIWEEK_STREAK)) {
-    newBadges.push({ type: BADGE_TYPES.BIWEEK_STREAK });
-  }
-  if (streak.currentStreak >= 7 && !existingBadges.has(BADGE_TYPES.WEEK_STREAK)) {
-    newBadges.push({ type: BADGE_TYPES.WEEK_STREAK });
-  }
-
-  if (newBadges.length) {
-    streak.badges.push(...newBadges);
-    await streak.save();
-  }
-  return newBadges;
+const dayNumber = value => {
+  const date = value instanceof Date ? value : new Date(`${String(value).slice(0, 10)}T00:00:00Z`);
+  return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86400000);
 };
-
-// Normalize to UTC so streaks behave consistently across deploy regions and DST.
-const dayNumber = date => Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86400000);
-const startOfToday = () => {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+const getStreak = async (userId, token) => {
+  const query = new URLSearchParams({ user_id: `eq.${userId}`, select: '*', limit: '1' });
+  const { data } = await restRequest(`/streaks?${query}`, { token });
+  return data?.[0] || null;
 };
+const maybeNewBadges = streak => {
+  const current = new Set((streak.badges || []).map(badge => badge.type));
+  const candidates = [
+    [BADGE_TYPES.WEEK_STREAK, 7],
+    [BADGE_TYPES.BIWEEK_STREAK, 15],
+    [BADGE_TYPES.MONTH_STREAK, 30],
+  ];
+  const earned = candidates
+    .filter(([type, days]) => streak.current_streak >= days && !current.has(type))
+    .map(([type]) => ({ type, earnedAt: new Date().toISOString() }));
+  streak.badges = [...(streak.badges || []), ...earned];
+  return earned;
+};
+const saveStreak = async (userId, token, streak) => {
+  const query = new URLSearchParams({ on_conflict: 'user_id', select: '*' });
+  const { data } = await restRequest(`/streaks?${query}`, {
+    method: 'POST', token,
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: { user_id: userId, current_streak: streak.current_streak, max_streak: streak.max_streak, last_solved_date: streak.last_solved_date, badges: streak.badges || [] },
+  });
+  return data?.[0];
+};
+const serialize = row => ({
+  currentStreak: row?.current_streak || 0,
+  maxStreak: row?.max_streak || 0,
+  ...(row?.last_solved_date ? { lastSolvedDate: row.last_solved_date } : {}),
+  badges: row?.badges || [],
+});
 
 exports.updateStreak = asyncHandler(async (req, res) => {
   const userId = req.user._id;
-  const today = startOfToday();
-  let streak = await Streak.findOne({ user: userId });
+  const today = todayUtc();
+  const existing = await getStreak(userId, req.authToken);
+  let streak = existing
+    ? { current_streak: existing.current_streak, max_streak: existing.max_streak, last_solved_date: existing.last_solved_date, badges: existing.badges || [] }
+    : { current_streak: 0, max_streak: 0, last_solved_date: null, badges: [] };
 
-  if (!streak) {
-    streak = await Streak.create({
-      user: userId, currentStreak: 1, maxStreak: 1, lastSolvedDate: today, badges: []
-    });
-  } else {
-    const daysSinceLastSolve = streak.lastSolvedDate
-      ? dayNumber(today) - dayNumber(new Date(streak.lastSolvedDate)) : 1;
-
+  if (streak.last_solved_date) {
+    const daysSinceLastSolve = dayNumber(today) - dayNumber(streak.last_solved_date);
     if (daysSinceLastSolve <= 0) {
-      return res.status(200).json({
-        success: true,
-        data: {
-          currentStreak: streak.currentStreak, maxStreak: streak.maxStreak,
-          lastSolvedDate: streak.lastSolvedDate, badges: streak.badges,
-          newBadges: [], message: 'Streak already updated for today'
-        }
-      });
+      return res.json({ success: true, data: { ...serialize(streak), newBadges: [], message: 'Streak already updated for today' } });
     }
-
-    streak.currentStreak = daysSinceLastSolve === 1 ? streak.currentStreak + 1 : 1;
-    streak.maxStreak = Math.max(streak.maxStreak, streak.currentStreak);
-    streak.lastSolvedDate = today;
-    await streak.save();
+    streak.current_streak = daysSinceLastSolve === 1 ? streak.current_streak + 1 : 1;
+  } else {
+    streak.current_streak = 1;
   }
-
-  const newBadges = await checkAndAwardBadges(streak);
-  res.status(200).json({
-    success: true,
-    data: {
-      currentStreak: streak.currentStreak, maxStreak: streak.maxStreak,
-      lastSolvedDate: streak.lastSolvedDate, badges: streak.badges, newBadges
-    }
-  });
+  streak.max_streak = Math.max(streak.max_streak, streak.current_streak);
+  streak.last_solved_date = today;
+  const newBadges = maybeNewBadges(streak);
+  const saved = await saveStreak(userId, req.authToken, streak);
+  res.json({ success: true, data: { ...serialize(saved), newBadges } });
 });
 
 exports.getStreakInfo = asyncHandler(async (req, res) => {
-  const streak = await Streak.findOne({ user: req.user._id });
-  if (!streak) {
-    return res.json({ success: true, data: { currentStreak: 0, maxStreak: 0, badges: [] } });
+  const streak = await getStreak(req.user._id, req.authToken);
+  if (!streak) return res.json({ success: true, data: { currentStreak: 0, maxStreak: 0, badges: [] } });
+  const data = serialize(streak);
+  if (streak.last_solved_date && dayNumber(todayUtc()) - dayNumber(streak.last_solved_date) > 1 && streak.current_streak !== 0) {
+    const { data: updated } = await restRequest(`/streaks?id=eq.${encodeURIComponent(streak.id)}`, {
+      method: 'PATCH', token: req.authToken, headers: { Prefer: 'return=representation' },
+      body: { current_streak: 0 },
+    });
+    data.currentStreak = updated?.[0]?.current_streak ?? 0;
   }
-
-  if (streak.lastSolvedDate && dayNumber(startOfToday()) - dayNumber(new Date(streak.lastSolvedDate)) > 1 && streak.currentStreak !== 0) {
-    streak.currentStreak = 0;
-    await streak.save();
-  }
-
-  return res.json({
-    success: true,
-    data: {
-      currentStreak: streak.currentStreak, maxStreak: streak.maxStreak,
-      lastSolvedDate: streak.lastSolvedDate, badges: streak.badges
-    }
-  });
+  res.json({ success: true, data });
 });

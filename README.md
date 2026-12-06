@@ -1,18 +1,20 @@
 # MindfulByte
 
-MindfulByte is a daily psychology learning app. Read a short insight, answer a quiz, save useful bytes, and track your learning streak. The frontend uses React and Vite; the API uses Express, Mongoose, MongoDB and JWT authentication.
+MindfulByte is a daily learning and reflection app. It serves short insights, quizzes, bookmarks, and streaks through a React/Vite frontend and an Express API. Supabase Auth manages accounts; PostgreSQL stores app data with row-level security, and Supabase Storage keeps profile photos durable across deploys.
 
 ## Run locally
 
-Use Node.js 22 and a running MongoDB instance. In two terminals:
+Use Node.js 22. Configure the backend first:
 
 ```bash
 cd backend/server
 npm ci
 cp .env.example .env
-# Edit .env with your own MongoDB connection and JWT secret.
+# Add the MindfulByte Supabase publishable key to .env.
 npm run dev
 ```
+
+Then start the frontend in another terminal:
 
 ```bash
 cd frontend
@@ -21,9 +23,21 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:5173`. The API defaults to `http://localhost:5001`. Password signup needs a reachable MongoDB; Google sign-in additionally needs the same Web OAuth client ID in both environments and an authorized frontend origin in Google Cloud. Never commit `.env` or `.env.local`.
+Open `http://localhost:5173`. The API defaults to `http://localhost:5001`. Never commit `.env` or `.env.local`. Supabase publishable keys are designed for public clients; row-level security protects user data. Never place a Supabase secret or service-role key in the app or repository.
 
-The app needs at least one `Byte` document to show today's learning content. The read endpoints use the latest published byte when there is none for today. Publishing with `POST /api/byte` requires an account with `role: admin`; accounts are created as normal users. Promote only trusted accounts directly in your database administration console after verifying their identity.
+## Supabase setup
+
+The versioned SQL migrations are in [`supabase/migrations`](supabase/migrations). They create the profile, Byte, bookmark, streak, and quiz-progress tables, enable row-level security, configure the profile-photo bucket, and add starter learning content. New profiles are created from Supabase Auth signup metadata.
+
+The live project is in the **Kalash Project** organization. New users and passwords are managed by Supabase Auth; existing MongoDB accounts and content were not imported. Configure the Google provider and the allowed email-confirmation redirect URLs in Supabase Auth before using those flows. See [DEPLOYMENT.md](DEPLOYMENT.md).
+
+Only verified administrators should be promoted to publish Bytes. In the Supabase SQL editor, set the `profiles.role` value to `admin` for the account you verified:
+
+```sql
+update public.profiles
+set role = 'admin'
+where email = 'verified-admin@example.com';
+```
 
 ## Verify
 
@@ -32,12 +46,4 @@ cd backend/server && npm ci && npm test
 cd frontend && npm ci && npm run lint && npm run build
 ```
 
-The backend has `/health` for process liveness and `/ready` for database readiness. A 200 from `/health` does **not** mean signup or login will work: `/ready` must also return 200. When disconnected, API routes return 503 promptly. The scheduled GitHub health workflow checks both endpoints.
-
-## Deployment
-
-[DEPLOYMENT.md](DEPLOYMENT.md) describes the Render service settings and OAuth configuration. Set `MONGO_URI` and `JWT_SECRET` on the backend, `VITE_API_BASE_URL` on the frontend, and redeploy after changing build-time frontend values. Keep the existing database if you need its accounts and content. Do not put credentials in the repository.
-
-If `/ready` returns 503, verify the Atlas cluster is running, obtain a fresh `mongodb+srv://` URI from Atlas, check the database user's password and network access, and update `MONGO_URI` in Render. A previous database password and JWT signing value were exposed in older public commits; rotate both before relying on the deployment. Changing the JWT secret signs existing sessions out.
-
-Profile pictures stored on the app server's local filesystem may disappear on an ephemeral deployment. Use durable object storage before relying on uploaded images across redeploys.
+`/health` checks API liveness. `/ready` also checks access to the Supabase Data API. A successful local build does not verify production Auth provider settings or email delivery.

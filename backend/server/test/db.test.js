@@ -1,15 +1,37 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const mongoose = require('mongoose');
-const connectDB = require('../config/db');
-test('database options are accepted and unreachable database fails within startup deadline', async () => {
-  process.env.MONGO_URI = 'mongodb://127.0.0.1:1/mindfulbyte_test';
-  const start = Date.now();
+const { config, restRequest } = require('../config/supabase');
+
+test('Supabase requests require a URL and publishable key', async () => {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_PUBLISHABLE_KEY;
   try {
-    await assert.rejects(connectDB(), error => {
-      assert.equal(error.name, 'MongooseServerSelectionError');
-      return true;
-    });
-    assert.ok(Date.now() - start < 7000);
-  } finally { await mongoose.disconnect(); }
+    assert.throws(config, { status: 503, message: 'Supabase is not configured' });
+    await assert.rejects(restRequest('/bytes'), { status: 503 });
+  } finally {
+    if (url === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = url;
+    if (key === undefined) delete process.env.SUPABASE_PUBLISHABLE_KEY;
+    else process.env.SUPABASE_PUBLISHABLE_KEY = key;
+  }
+});
+
+test('Supabase adapter sends the publishable key and signed-in user token separately', async () => {
+  const originalFetch = global.fetch;
+  process.env.SUPABASE_URL = 'https://project.supabase.co/';
+  process.env.SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_public_key';
+  global.fetch = async (url, options) => {
+    assert.equal(url, 'https://project.supabase.co/rest/v1/bytes?select=id');
+    assert.equal(options.headers.apikey, 'sb_publishable_public_key');
+    assert.equal(options.headers.Authorization, 'Bearer user-access-token');
+    return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  try {
+    const { data } = await restRequest('/bytes?select=id', { token: 'user-access-token' });
+    assert.deepEqual(data, []);
+  } finally {
+    global.fetch = originalFetch;
+  }
 });

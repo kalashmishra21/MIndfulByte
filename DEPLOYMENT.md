@@ -1,31 +1,31 @@
-# Render deployment and login verification
+# Deployment and sign-in setup
 
-Use the existing Render services when present; do not create duplicates. The Blueprint describes both the backend and static frontend. Existing manually-created services need their settings updated separately.
+## Render
 
-Backend: root `backend/server`, build `npm ci --omit=dev`, start `npm start`, Node 22, health check `/health`.
-Frontend: root `frontend`, build `npm ci && npm run build`, publish `dist`, rewrite `/*` to `/index.html`.
+The `render.yaml` Blueprint defines the existing backend and static frontend services. Sync the Blueprint after a merge so the backend receives the MindfulByte Supabase URL and publishable key. The publishable key is public by design; database access is restricted by row-level security. Keep private credentials out of the repository.
 
-Required backend environment:
-- `MONGO_URI`: use the current MongoDB connection string for the existing database. The deployed hostname currently fails DNS lookup (`querySrv ENOTFOUND`), so copy a fresh URI from MongoDB Atlas after confirming the cluster is active. The old URI and database password were committed publicly; rotate that database user password and update this value in Render.
-- `JWT_SECRET`: use a new random secret. The previous value was committed in the public repository, so rotating it is necessary and signs out sessions created with the old value.
-- `FRONTEND_URL`: actual frontend origin (comma-separated if needed), no path.
-- `GOOGLE_CLIENT_ID`: Google Web OAuth client ID, matching the frontend.
-- `BACKEND_URL`: optional public backend origin for profile image URLs.
+If the existing backend service does not sync Blueprint environment values automatically, set these in its Render dashboard:
 
-Required frontend build environment:
-- `VITE_API_BASE_URL`: actual backend HTTPS origin, optionally ending in `/api`. Set before building and redeploy after changes.
-- `VITE_GOOGLE_CLIENT_ID`: same Web OAuth client ID as the backend.
+- `SUPABASE_URL`: `https://esrahkpsdjzxyjakynwi.supabase.co`
+- `SUPABASE_PUBLISHABLE_KEY`: the active publishable key from the MindfulByte Supabase project
+- `FRONTEND_URL`: `https://mindfulbyte-frontend.onrender.com`
 
-In Google Cloud, add the actual frontend origin under Authorized JavaScript origins. The new Google button returns an ID token which the backend verifies. It does not use the legacy redirect callback or require a Google client secret. Google accounts without a family name are supported. Existing non-Gmail/non-Workspace password accounts must keep using their existing sign-in method rather than being automatically linked.
+The frontend needs `VITE_API_BASE_URL=https://mindfulbyte.onrender.com` and the Google Web OAuth client ID as `VITE_GOOGLE_CLIENT_ID`. Frontend `VITE_` values are embedded in the browser bundle and must never contain secrets.
 
-The health workflow defaults to the existing backend `https://mindfulbyte.onrender.com`, verified from the live frontend bundle. Override GitHub repository Actions variable `BACKEND_URL` if the backend moves. It requests `/health` every five minutes and fails when `/ready` reports that the database is down. GitHub scheduling can be delayed and public-repository schedules can be disabled after inactivity; this is not an always-on guarantee. Render free instance-hour limits still apply. Choose an always-on Render instance if guaranteed avoidance of idle spin-down is required.
+After deploy, check `https://mindfulbyte.onrender.com/health` and `/ready`. `/ready` returns 200 only when the Supabase Data API and `public.bytes` table are reachable. The new database includes three starter Bytes so the home and browse views have content on first launch.
 
-`/health` checks the running process; `/ready` also checks the database connection. API requests fail promptly with 503 when the database is disconnected instead of buffering login queries. Frontend requests time out after 20 seconds and show an actionable error; opening the app sends a best-effort warm-up request.
+## Supabase Auth
 
-Do not switch to SQLite on an ephemeral Render filesystem: a persistent disk and an explicit data migration would be needed. Existing profile uploads are also ephemeral without durable storage; this patch does not migrate old images.
+Email signups may require the user to confirm their email before signing in. In Authentication → URL Configuration, set the site URL to the frontend origin and allow the local and production signup confirmation URLs.
 
-Verification:
-1. `cd backend/server && npm ci && npm test` (HTTP auth regressions with stubbed persistence/Google verifier; no production DB writes).
-2. `cd frontend && npm ci && npm run build`.
-3. After deploying with a valid MongoDB URI, check `/health` and `/ready`, sign in with an existing password account, refresh a protected page, and sign in with Google using the configured frontend origin.
-4. Check Render deploy logs and GitHub health workflow. A local build alone does not verify production credentials, Google Console configuration, or the live database.
+For Google sign-in, enable Google in Authentication → Sign In / Providers, add the existing Google Web OAuth client ID and its client secret, and add the callback URL shown by Supabase to the Google Cloud OAuth client's authorized redirect URIs. The client ID used by `VITE_GOOGLE_CLIENT_ID` must match the configured provider. The sign-in button cannot complete until this provider setup is saved.
+
+The API validates Supabase access tokens with Auth and sends each user's token to Postgres so row-level security stays in force. It does not need or use a service-role key.
+
+## Accounts and old database
+
+The new Supabase project starts with no user accounts. MongoDB accounts and passwords were not migrated, so users need to create new accounts. Old MongoDB credentials are no longer used by the app; rotate any legacy values that were exposed in earlier public commits and remove them from deployment settings.
+
+## Health checks
+
+`/health` checks the process. `/ready` verifies database API access. The repository health workflow checks both endpoints; Render free-tier spin-down and scheduled workflow delays can still affect response time.

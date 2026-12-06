@@ -189,7 +189,7 @@ const Profile = () => {
       setUser(updatedUser);
       localStorage.setItem('user', JSON.stringify(updatedUser));
       
-      setMessage({ text: 'Profile updated successfully!', type: 'success' });
+      setMessage({ text: response.data.message || 'Profile updated successfully!', type: 'success' });
       setEditingField(null); // Close edit mode
     } catch (error) {
       console.error('Error updating profile:', error);
