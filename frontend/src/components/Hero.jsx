@@ -13,6 +13,20 @@ const Hero = () => {
   const [selected, setSelected] = useState(0);
   const current = practices[selected];
 
+  const tiltScene = (event) => {
+    if (event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    event.currentTarget.style.setProperty('--tilt-x', `${(x * 11).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty('--tilt-y', `${(-y * 9).toFixed(2)}deg`);
+  };
+
+  const resetScene = (event) => {
+    event.currentTarget.style.removeProperty('--tilt-x');
+    event.currentTarget.style.removeProperty('--tilt-y');
+  };
+
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-content">
@@ -26,21 +40,24 @@ const Hero = () => {
           </div>
           <div className="hero-note"><span className="hero-note-line" /> One idea at a time, at your pace.</div>
         </div>
-        <div className="hero-practice" aria-label="Interactive reflection preview">
-          <div className="hero-practice-top"><span>YOUR MOMENT OF CLARITY</span><span>0{selected + 1} / 03</span></div>
-          <div className="hero-practice-symbol" aria-hidden="true"><current.icon /></div>
-          <div className="hero-practice-body" key={current.label} aria-live="polite">
-            <span className="hero-practice-label">A gentle place to begin</span>
-            <h2>{current.title}</h2>
-            <p className="hero-practice-question">{current.prompt}</p>
-            <p className="hero-practice-detail">{current.detail}</p>
-          </div>
-          <div className="hero-practice-tabs" role="group" aria-label="Choose a reflection prompt">
-            {practices.map((practice, index) => (
-              <button key={practice.label} className={selected === index ? 'active' : ''} type="button" onClick={() => setSelected(index)} aria-pressed={selected === index}>
-                <practice.icon aria-hidden="true" /> {practice.label}
-              </button>
-            ))}
+        <div className="hero-scene" onPointerMove={tiltScene} onPointerLeave={resetScene}>
+          <div className="hero-scene-layer" aria-hidden="true" />
+          <div className="hero-practice" aria-label="Interactive reflection preview">
+            <div className="hero-practice-top"><span>YOUR MOMENT OF CLARITY</span><span>0{selected + 1} / 03</span></div>
+            <div className="hero-practice-symbol" aria-hidden="true"><current.icon /></div>
+            <div className="hero-practice-body" key={current.label} aria-live="polite">
+              <span className="hero-practice-label">A gentle place to begin</span>
+              <h2>{current.title}</h2>
+              <p className="hero-practice-question">{current.prompt}</p>
+              <p className="hero-practice-detail">{current.detail}</p>
+            </div>
+            <div className="hero-practice-tabs" role="group" aria-label="Choose a reflection prompt">
+              {practices.map((practice, index) => (
+                <button key={practice.label} className={selected === index ? 'active' : ''} type="button" onClick={() => setSelected(index)} aria-pressed={selected === index}>
+                  <practice.icon aria-hidden="true" /> {practice.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
