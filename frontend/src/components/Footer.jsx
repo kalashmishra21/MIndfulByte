@@ -12,7 +12,7 @@ const Footer = () => (
       <div className="footer-section">
         <h3 className="footer-heading">Explore</h3>
         <nav className="footer-links-inline" aria-label="Footer navigation">
-          <Link to="/">Today's byte</Link>
+          <Link to="/dashboard">Today's byte</Link>
           <Link to="/all-bytes">Explore bytes</Link>
           <Link to="/bookmarks">Bookmarks</Link>
           <Link to="/badges">Your badges</Link>
