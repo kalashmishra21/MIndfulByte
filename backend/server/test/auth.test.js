@@ -5,6 +5,8 @@ process.env.GOOGLE_CLIENT_ID = 'test-google-client';
 const mongoose = require('mongoose');
 const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
+const Byte = require('../models/Byte');
+const jwt = require('jsonwebtoken');
 const app = require('../server');
 let server, base;
 before(async () => {
@@ -76,4 +78,30 @@ test('CORS rejects unknown origins but allows configured frontend', async () => 
   assert.equal((await fetch(base + '/health', { headers: { Origin: 'https://evil.example' } })).status, 403);
   const response = await fetch(base + '/health', { headers: { Origin: 'https://mindfulbyte-frontend.onrender.com' } });
   assert.equal(response.headers.get('access-control-allow-origin'), 'https://mindfulbyte-frontend.onrender.com');
+});
+
+test('only admins can publish a byte', async () => {
+  mongoose.connection.readyState = 1;
+  const originalFind = User.findById, originalCreate = Byte.create;
+  const token = jwt.sign({ id: '0123456789abcdef01234567' }, process.env.JWT_SECRET);
+  const body = {
+    title: 'A small insight',
+    summary: 'A'.repeat(110), example: 'B'.repeat(110), category: 'Psychology',
+    quiz: { question: 'What helps?', options: ['Rest', 'Rush'], correctAnswer: 'Rest' },
+  };
+  let writes = 0;
+  User.findById = () => ({ select: async () => ({ role: 'user' }) });
+  Byte.create = async data => { writes++; return data; };
+  const publish = authorization => fetch(base + '/api/byte', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) },
+    body: JSON.stringify(body),
+  });
+  try {
+    assert.equal((await publish()).status, 401);
+    assert.equal((await publish(`Bearer ${token}`)).status, 403);
+    assert.equal(writes, 0);
+    User.findById = () => ({ select: async () => ({ role: 'admin' }) });
+    assert.equal((await publish(`Bearer ${token}`)).status, 201);
+    assert.equal(writes, 1);
+  } finally { User.findById = originalFind; Byte.create = originalCreate; mongoose.connection.readyState = 0; }
 });
