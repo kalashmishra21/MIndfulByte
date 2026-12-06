@@ -162,6 +162,7 @@ body.auth-page { background: #e9eee6; }
 .auth-story-card span { color: #c9dfad; }
 .auth-form-container {
   box-sizing: border-box;
+  align-self: center;
   width: min(calc(100% - 3rem), 510px);
   min-width: 0;
   margin: clamp(1.5rem, 4vh, 3rem) auto;
@@ -189,7 +190,7 @@ body.auth-page { background: #e9eee6; }
   background: transparent; box-shadow: none; overflow: hidden;
 }
 .google-btn-container:hover, .google-btn-container:focus-within { border: 0; box-shadow: none; }
-.google-btn-container > div { min-width: 0; max-width: 100%; }
+.google-btn-container > div { display: flex; justify-content: center; align-items: center; min-width: 0; max-width: 100%; }
 .google-btn-container iframe { display: block; max-width: 100% !important; }
 .auth-signup .auth-form-container { width: min(calc(100% - 3rem), 560px); padding: clamp(1.5rem, 2.5vw, 2.25rem); }
 .auth-signup .auth-header .logo { margin-bottom: 1.4rem; }
