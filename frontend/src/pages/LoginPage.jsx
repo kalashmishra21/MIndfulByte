@@ -12,7 +12,6 @@ const LoginPage = () => {
     email: '',
     password: '',
   });
-  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -112,13 +111,20 @@ const LoginPage = () => {
 
   return (
     <div className="auth-container">
+      <aside className="auth-story" aria-label="About MindfulByte">
+        <span className="auth-eyebrow">A little space to grow</span>
+        <h1>Make room for a <em>clearer mind.</em></h1>
+        <p>One thoughtful idea a day. Learn something useful, reflect on it, and carry it into real life.</p>
+        <div className="auth-story-card"><span>01 / 03</span><strong>Small moments make meaningful progress.</strong><span>Explore · Reflect · Grow</span></div>
+      </aside>
       <div className="auth-form-container">
         <div className="auth-header">
           <div className="logo">
-            <BiIcons.BiCalendarCheck /> Dailybyte
+            <BiIcons.BiCalendarCheck /> MindfulByte
           </div>
-          <h2>Welcome Back</h2>
-          <p>Log in to your account to continue</p>
+          <span className="auth-eyebrow">YOUR SPACE AWAITS</span>
+          <h2>Welcome back.</h2>
+          <p>Pick up where your curiosity left off.</p>
         </div>
         
         {(errorMessage || error) && (
@@ -185,19 +191,6 @@ const LoginPage = () => {
                 {showPassword ? <FaIcons.FaEyeSlash /> : <FaIcons.FaEye />}
               </button>
             </div>
-          </div>
-          
-          <div className="remember-forgot">
-            <div className="checkbox-container">
-              <input
-                type="checkbox"
-                id="remember-me"
-                checked={rememberMe}
-                onChange={() => setRememberMe(!rememberMe)}
-              />
-              <label htmlFor="remember-me">Remember me</label>
-            </div>
-            <a href="#" className="forgot-password">Forgot password?</a>
           </div>
           
           <button type="submit" className="auth-button" disabled={submitting}>

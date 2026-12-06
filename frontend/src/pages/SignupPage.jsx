@@ -134,14 +134,21 @@ const SignupPage = () => {
   };
 
   return (
-    <div className="auth-container">
+    <div className="auth-container auth-signup">
+      <aside className="auth-story" aria-label="About MindfulByte">
+        <span className="auth-eyebrow">A little space to grow</span>
+        <h1>Start small. <em>Feel the difference.</em></h1>
+        <p>Build a daily practice of learning and reflection at your own pace. Your next insight is waiting.</p>
+        <div className="auth-story-card"><span>01 / 03</span><strong>Every fresh perspective starts somewhere.</strong><span>Explore · Reflect · Grow</span></div>
+      </aside>
       <div className="auth-form-container">
         <div className="auth-header">
           <div className="logo">
-            <BiIcons.BiCalendarCheck /> Dailybyte
+            <BiIcons.BiCalendarCheck /> MindfulByte
           </div>
-          <h2>Create an Account</h2>
-          <p>Join thousands of users on Dailybyte</p>
+          <span className="auth-eyebrow">BEGIN YOUR JOURNEY</span>
+          <h2>Find your rhythm.</h2>
+          <p>Create your space for daily discovery.</p>
         </div>
         
         {(errorMessage || error) && (
@@ -180,6 +187,7 @@ const SignupPage = () => {
               onChange={onChange}
               placeholder="Enter your full name"
               className="form-input"
+              autoComplete="name"
               required
               minLength="2"
             />
@@ -195,6 +203,7 @@ const SignupPage = () => {
               onChange={onChange}
               placeholder="Enter your email"
               className="form-input"
+              autoComplete="email"
               required
             />
           </div>
@@ -252,16 +261,8 @@ const SignupPage = () => {
           </div>
           
           <div className="terms-checkbox">
-            <input
-              type="checkbox"
-              id="terms"
-              checked={agreeTerms}
-              onChange={() => setAgreeTerms(!agreeTerms)}
-              required
-            />
-            <label htmlFor="terms">
-              I agree to the <a href="#" target="_blank">Terms of Service</a> and <a href="#" target="_blank">Privacy Policy</a>
-            </label>
+            <input type="checkbox" id="terms" checked={agreeTerms} onChange={() => setAgreeTerms(!agreeTerms)} required />
+            <label htmlFor="terms">I understand my learning progress and account details are saved to my profile.</label>
           </div>
           
           <button type="submit" className="auth-button" disabled={submitting}>
