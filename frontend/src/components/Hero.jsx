@@ -9,7 +9,7 @@ const practices = [
   { label: 'Grow', icon: FiHeart, title: 'Take it with you.', prompt: 'What is one kind action you can take today?', detail: 'Insight becomes useful when you bring it into your day.' },
 ];
 
-const Hero = () => {
+const Hero = ({ publicView = false }) => {
   const [selected, setSelected] = useState(0);
   const current = practices[selected];
 
@@ -35,8 +35,8 @@ const Hero = () => {
           <h1 id="hero-title" className="hero-title">A little insight.<br /><em>A little more you.</em></h1>
           <p className="hero-subtitle">Explore an idea from psychology, try a quick reflection, and take something meaningful into your day.</p>
           <div className="hero-actions">
-            <a className="hero-primary" href="#today-byte">Explore today’s byte <FiArrowUpRight aria-hidden="true" /></a>
-            <Link className="hero-secondary" to="/all-bytes">Browse the library <FiArrowUpRight aria-hidden="true" /></Link>
+            {publicView ? <Link className="hero-primary" to="/signup">Start your journey <FiArrowUpRight aria-hidden="true" /></Link> : <a className="hero-primary" href="#today-byte">Explore today’s byte <FiArrowUpRight aria-hidden="true" /></a>}
+            <Link className="hero-secondary" to={publicView ? '/login' : '/all-bytes'}>{publicView ? 'I already have an account' : 'Browse the library'} <FiArrowUpRight aria-hidden="true" /></Link>
           </div>
           <div className="hero-note"><span className="hero-note-line" /> One idea at a time, at your pace.</div>
         </div>
@@ -61,7 +61,7 @@ const Hero = () => {
           </div>
         </div>
       </div>
-      <a className="hero-scroll" href="#today-byte">Keep exploring <FiArrowDown aria-hidden="true" /></a>
+      <a className="hero-scroll" href={publicView ? '#how-it-works' : '#today-byte'}>Keep exploring <FiArrowDown aria-hidden="true" /></a>
     </section>
   );
 };
