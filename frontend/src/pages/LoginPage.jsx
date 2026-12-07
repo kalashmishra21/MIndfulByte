@@ -110,17 +110,12 @@ const LoginPage = () => {
 
   return (
     <div className="auth-container">
-      <aside className="auth-story" aria-label="About MindfulByte">
-        <span className="auth-eyebrow">A little space to grow</span>
-        <h1>Make room for a <em>clearer mind.</em></h1>
-        <p>One thoughtful idea a day. Learn something useful, reflect on it, and carry it into real life.</p>
-        <div className="auth-story-card"><span>01 / 03</span><strong>Small moments make meaningful progress.</strong><span>Explore · Reflect · Grow</span></div>
-      </aside>
+      <nav className="auth-topbar" aria-label="Account navigation">
+        <Link to="/" className="auth-brand"><BiIcons.BiCalendarCheck aria-hidden="true" /> MindfulByte</Link>
+        <Link to="/" className="auth-back">← Back to home</Link>
+      </nav>
       <div className="auth-form-container">
         <div className="auth-header">
-          <div className="logo">
-            <BiIcons.BiCalendarCheck /> MindfulByte
-          </div>
           <span className="auth-eyebrow">YOUR SPACE AWAITS</span>
           <h2>Welcome back.</h2>
           <p>Pick up where your curiosity left off.</p>
