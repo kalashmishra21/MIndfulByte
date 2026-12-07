@@ -249,6 +249,7 @@ body:not(.auth-page):not(.landing-body) { padding-top: 84px; }
 .dark .header .streak-icon { color: #f8ce5a; }
 .dark .header .theme-button:hover, .dark .header .streak-button:hover, .dark .header .profile-button:hover { background: #3b5d43; }
 .footer { background: #e6eee3; }
+.byte-card > .read-more-link { margin: .5rem .65rem 0 0; }
 .footer .footer-tagline, .footer .footer-bottom p { color: #526b58; }
 .dark .footer { background: #1e3023; border-color: #3d5843; }
 .dark .footer .footer-title, .dark .footer .footer-heading, .dark .footer a { color: #e9f4e6; }
