@@ -1,6 +1,5 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import GoogleSignInButton from '../components/GoogleSignInButton';
 import AuthContext from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import './Auth.css';
@@ -20,7 +19,7 @@ const SignupPage = () => {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const { register, googleLogin, error, clearError, user, submitting } = useContext(AuthContext);
+  const { register, error, clearError, user, submitting } = useContext(AuthContext);
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
 
@@ -110,22 +109,6 @@ const SignupPage = () => {
     }
   };
 
-  const handleGoogleSuccess = async () => {
-    try {
-      await googleLogin();
-    } catch (error) {
-      console.error('Google signup error:', error);
-      let errorMessage = 'Failed to sign up with Google';
-      
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
-      setErrorMessage(errorMessage);
-    }
-  };
 
   return (
     <div className="auth-container auth-signup">
@@ -258,12 +241,6 @@ const SignupPage = () => {
             {submitting ? "Creating account…" : "Sign Up"}
           </button>
         </form>
-        
-        <div className="divider">
-          <span>OR</span>
-        </div>
-        
-        <GoogleSignInButton onClick={handleGoogleSuccess} disabled={submitting} />
         
         <p className="auth-redirect">
           Already have an account? <Link to="/login">Log in</Link>

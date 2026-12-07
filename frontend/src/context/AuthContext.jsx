@@ -66,15 +66,10 @@ export const AuthProvider = ({ children }) => {
     options: { data: { first_name: firstName, last_name: lastName, full_name: `${firstName} ${lastName}`.trim() } },
   }));
   const login = (email, password) => authenticate(() => supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password }));
-  const googleLogin = async () => {
-    setError(null);
-    const { error: authError } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/dashboard` } });
-    if (authError) { setError(authError.message); throw authError; }
-  };
   const logout = useCallback(() => { setUser(null); supabase.auth.signOut().catch(() => {}); }, []);
   const handleAuthError = useCallback(err => { if (err.response?.status === 401) logout(); }, [logout]);
   const clearError = () => setError(null);
-  return <AuthContext.Provider value={{ user, setUser, loading, submitting, error, register, login, googleLogin, logout, clearError, handleAuthError }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, setUser, loading, submitting, error, register, login, logout, clearError, handleAuthError }}>{children}</AuthContext.Provider>;
 };
 
 export default AuthContext;

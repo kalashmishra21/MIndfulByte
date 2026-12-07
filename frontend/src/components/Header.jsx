@@ -58,7 +58,7 @@ const Header = () => {
   const getDisplayName = (user) => {
     if (!user) return 'User';
     
-    if ((!user.firstName || user.firstName === 'Google' || user.firstName === 'John') && user.email) {
+    if ((!user.firstName || user.firstName === 'John') && user.email) {
       const emailParts = user.email.split('@');
       return emailParts[0];
     }
@@ -70,7 +70,7 @@ const Header = () => {
   const getInitial = (user) => {
     if (!user) return 'U';
     
-    if ((!user.firstName || user.firstName === 'Google' || user.firstName === 'John') && user.email) {
+    if ((!user.firstName || user.firstName === 'John') && user.email) {
       return user.email.charAt(0).toUpperCase();
     }
     

@@ -18,7 +18,6 @@ After deploy, check `https://mindfulbyte.onrender.com/health` and `/ready`. `/re
 
 Email signups may require the user to confirm their email before signing in. In Authentication → URL Configuration, set the site URL to the frontend origin and allow the local and production signup confirmation URLs.
 
-For Google sign-in, enable Google in Authentication → Sign In / Providers, add a Google Web OAuth client ID and its client secret, and add the callback URL shown by Supabase to the Google Cloud OAuth client's authorized redirect URIs. Add `https://mindfulbyte-frontend.onrender.com/dashboard` to Supabase's allowed redirect URLs. The app now starts Supabase OAuth directly; the sign-in button cannot complete until the provider setup is saved.
 
 The API validates Supabase access tokens with Auth and sends each user's token to Postgres so row-level security stays in force. It does not need or use a service-role key.
 

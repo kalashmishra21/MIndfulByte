@@ -1,6 +1,5 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import GoogleSignInButton from '../components/GoogleSignInButton';
 import AuthContext from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import './Auth.css';
@@ -16,7 +15,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const { login, googleLogin, error, clearError, user, submitting } = useContext(AuthContext);
+  const { login, error, clearError, user, submitting } = useContext(AuthContext);
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
 
@@ -82,24 +81,6 @@ const LoginPage = () => {
     }
   };
 
-  const handleGoogleSuccess = async () => {
-    try {
-      await googleLogin();
-    } catch (error) {
-      console.error('Google login error:', error);
-      let errorMessage = 'Failed to sign in with Google';
-      
-      if (error.response?.status === 403) {
-        errorMessage = 'This Google account is not authorized to access this application';
-      } else if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
-      setErrorMessage(errorMessage);
-    }
-  };
 
   return (
     <div className="auth-container">
@@ -184,12 +165,6 @@ const LoginPage = () => {
             {submitting ? "Signing in…" : "Log In"}
           </button>
         </form>
-        
-        <div className="divider">
-          <span>OR</span>
-        </div>
-        
-        <GoogleSignInButton onClick={handleGoogleSuccess} disabled={submitting} />
         
         <p className="auth-redirect">
           Don't have an account? <Link to="/signup">Sign up</Link>

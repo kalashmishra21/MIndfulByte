@@ -29,7 +29,7 @@ Open `http://localhost:5173`. The API defaults to `http://localhost:5001`. Never
 
 The versioned SQL migrations are in [`supabase/migrations`](supabase/migrations). They create the profile, Byte, bookmark, streak, and quiz-progress tables, enable row-level security, configure the profile-photo bucket, and add starter learning content. New profiles are created from Supabase Auth signup metadata.
 
-The live project is in the **Kalash Project** organization. New users and passwords are managed by Supabase Auth; existing MongoDB accounts and content were not imported. Configure the Google provider and the allowed email-confirmation redirect URLs in Supabase Auth before using those flows. See [DEPLOYMENT.md](DEPLOYMENT.md).
+The live project is in the **Kalash Project** organization. New users and passwords are managed by Supabase Auth; existing MongoDB accounts and content were not imported. Configure email confirmation in Supabase Auth according to your sign-up policy. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 Only verified administrators should be promoted to publish Bytes. In the Supabase SQL editor, set the `profiles.role` value to `admin` for the account you verified:
 
