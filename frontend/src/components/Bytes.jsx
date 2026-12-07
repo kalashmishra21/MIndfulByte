@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import * as BiIcons from 'react-icons/bi';
 import axios from '../utils/http';
 import { useBookmark } from '../context/BookmarkContext';
+import { useStreak } from '../context/StreakContext';
 import AuthContext from '../context/AuthContext';
 import { getApiUrl, ENDPOINTS } from '../utils/config';
 import './Bytes.css';
@@ -12,7 +13,14 @@ const Bytes = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const [question, setQuestion] = useState(null);
+  const [questionLoading, setQuestionLoading] = useState(true);
+  const [questionError, setQuestionError] = useState('');
+  const [questionRetry, setQuestionRetry] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState('');
+  const [answered, setAnswered] = useState(false);
   const { addBookmark, removeBookmark, checkBookmarkStatus } = useBookmark();
+  const { updateStreak } = useStreak();
   const { user } = useContext(AuthContext);
 
   useEffect(() => {
@@ -23,6 +31,28 @@ const Bytes = () => {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setQuestionLoading(true);
+    setQuestionError('');
+    axios.get(`${getApiUrl(ENDPOINTS.PRACTICE)}?topic=general`, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!data.questions?.length) throw new Error('No questions available right now.');
+        setQuestion(data.questions[0]);
+        setSelectedAnswer('');
+        setAnswered(false);
+      })
+      .catch(err => { if (err.code !== 'ERR_CANCELED') setQuestionError(err.response?.data?.message || err.message || 'Could not load a question.'); })
+      .finally(() => { if (!controller.signal.aborted) setQuestionLoading(false); });
+    return () => controller.abort();
+  }, [questionRetry]);
+
+  const checkAnswer = () => {
+    if (!question || !selectedAnswer || answered) return;
+    setAnswered(true);
+    if (selectedAnswer === question.correctAnswer) updateStreak().catch(() => {});
+  };
 
   useEffect(() => {
     let active = true;
@@ -72,6 +102,22 @@ const Bytes = () => {
           </div>
         </div>
         <p className="byte-summary">{todayByte.summary}</p>
+        <div className="daily-question" aria-live="polite">
+          <div className="daily-question-heading"><span>QUICK CHALLENGE</span><span>Live · The Trivia API</span></div>
+          {questionLoading ? <p role="status">Finding a question…</p> : questionError ? (
+            <div role="alert"><p>{questionError}</p><button type="button" className="daily-question-retry" onClick={() => setQuestionRetry(value => value + 1)}>Try again</button></div>
+          ) : question ? <>
+            <h4>{question.question}</h4>
+            <div className="daily-answer-options" role="radiogroup" aria-label="Answer choices">
+              {question.options.map(option => <label key={option} className={`${selectedAnswer === option ? 'selected' : ''} ${answered && option === question.correctAnswer ? 'correct' : ''} ${answered && option === selectedAnswer && option !== question.correctAnswer ? 'incorrect' : ''}`}>
+                <input type="radio" name="daily-answer" value={option} checked={selectedAnswer === option} disabled={answered} onChange={() => setSelectedAnswer(option)} />
+                <span>{option}</span>
+              </label>)}
+            </div>
+            {answered && <p className="daily-answer-feedback" role="status">{selectedAnswer === question.correctAnswer ? 'Correct! Well done.' : `The answer is ${question.correctAnswer}.`} {question.explanation}</p>}
+            {!answered && <button type="button" className="daily-answer-submit" disabled={!selectedAnswer} onClick={checkAnswer}>Check answer <BiIcons.BiRightArrowAlt aria-hidden="true" /></button>}
+          </> : null}
+        </div>
         <Link to={`/byte/${todayByte._id}`} className="read-more-link">Read more <BiIcons.BiRightArrowAlt /></Link>
         <Link to="/practice" className="read-more-link">Try live questions <BiIcons.BiRightArrowAlt /></Link>
       </div>
