@@ -30,10 +30,7 @@ test('server starts without Supabase configuration and reports readiness failure
   assert.equal(response.status, 200);
   assert.equal((await fetch(`http://127.0.0.1:${port}/ready`)).status, 503);
   const started = Date.now();
-  const login = await fetch(`http://127.0.0.1:${port}/api/users/login`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'test@example.com', password: 'test' }),
-  });
-  assert.equal(login.status, 503);
+  const byte = await fetch(`http://127.0.0.1:${port}/api/byte/today`);
+  assert.equal(byte.status, 503);
   assert.ok(Date.now() - started < 500, 'unconfigured API should fail promptly');
 });

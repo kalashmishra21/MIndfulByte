@@ -8,10 +8,6 @@ const profile = {
   id: '01234567-89ab-4cde-8012-3456789abcde', first_name: 'Real', last_name: 'User',
   email: 'real@example.com', phone: null, profile_picture: null, role: 'user',
 };
-const session = {
-  access_token: 'access-token', refresh_token: 'refresh-token', expires_in: 3600,
-  user: { id: profile.id, email: profile.email },
-};
 let server, base, originalFetch;
 const httpFetch = global.fetch.bind(global);
 before(async () => {
@@ -45,69 +41,12 @@ test('health stays available while readiness accurately reports Supabase access'
   finally { process.env.SUPABASE_URL = previousUrl; }
 });
 
-test('password login normalizes email and returns a Supabase session with its profile', async () => {
-  const calls = [];
-  installFetch(async (url, options) => {
-    calls.push({ url, options });
-    if (url.includes('/auth/v1/token?grant_type=password')) {
-      const body = JSON.parse(options.body);
-      assert.equal(body.email, 'real@example.com');
-      assert.equal(body.password, 'correct horse');
-      return response(200, session);
-    }
-    if (url.includes('/rest/v1/profiles')) return response(200, [profile]);
-    throw new Error(`Unexpected request ${url}`);
-  });
-
-  assert.equal((await post('/api/users/login', { email: {}, password: 'x' })).status, 400);
-  const login = await post('/api/users/login', { email: ' REAL@EXAMPLE.COM ', password: 'correct horse' });
-  assert.equal(login.status, 200);
-  const data = await login.json();
-  assert.equal(data._id, profile.id);
-  assert.equal(data.firstName, 'Real');
-  assert.equal(data.token, session.access_token);
-  assert.equal(data.refreshToken, session.refresh_token);
-  assert.equal(calls.length, 2);
-  assert.equal(calls[1].options.headers.Authorization, `Bearer ${session.access_token}`);
-});
-
-test('missing JSON bodies and invalid pagination receive client errors', async () => {
-  const barePost = path => httpFetch(base + path, { method: 'POST' });
-  assert.equal((await barePost('/api/users')).status, 400);
-  assert.equal((await barePost('/api/users/login')).status, 400);
-  assert.equal((await barePost('/api/users/refresh')).status, 400);
+test('legacy auth endpoints are removed while direct Supabase tokens protect the API', async () => {
+  for (const path of ['/api/users', '/api/users/login', '/api/users/refresh', '/api/users/logout']) {
+    assert.equal((await post(path, {})).status, 404);
+  }
   assert.equal((await httpFetch(base + '/api/byte?chunkCount=1oops')).status, 400);
   assert.equal((await httpFetch(base + '/api/byte?chunkCount=10000')).status, 400);
-});
-
-test('signup asks users to confirm their email when Auth does not issue a session yet', async () => {
-  installFetch(async url => {
-    assert.match(url, /\/auth\/v1\/signup$/);
-    return response(200, { id: profile.id, email: profile.email });
-  });
-  const result = await post('/api/users', {
-    firstName: 'Real', lastName: 'User', email: 'real@example.com', password: 'six-or-more',
-  });
-  assert.equal(result.status, 202);
-  assert.equal((await result.json()).requiresEmailConfirmation, true);
-});
-
-test('refresh endpoint rotates the Supabase session and returns the current profile', async () => {
-  let refreshRequested = false;
-  installFetch(async (url, options) => {
-    if (url.includes('/auth/v1/token?grant_type=refresh_token')) {
-      refreshRequested = JSON.parse(options.body).refresh_token === 'old-refresh-token';
-      return response(200, { ...session, access_token: 'new-access-token', refresh_token: 'new-refresh-token' });
-    }
-    if (url.includes('/rest/v1/profiles')) return response(200, [profile]);
-    throw new Error(`Unexpected request ${url}`);
-  });
-  const result = await post('/api/users/refresh', { refreshToken: 'old-refresh-token' });
-  assert.equal(result.status, 200);
-  assert.equal(refreshRequested, true);
-  const data = await result.json();
-  assert.equal(data.token, 'new-access-token');
-  assert.equal(data.refreshToken, 'new-refresh-token');
 });
 
 test('daily Byte endpoint falls back to the latest item and preserves the API response shape', async () => {
