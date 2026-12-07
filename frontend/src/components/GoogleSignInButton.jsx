@@ -11,7 +11,7 @@ const GoogleSignInButton = ({ onSuccess, onError }) => {
     const container = containerRef.current;
     const measure = () => {
       const next = Math.floor(container.getBoundingClientRect().width);
-      if (next > 0) setWidth(current => current === Math.min(400, next) ? current : Math.min(400, next));
+      if (next > 0) setWidth(current => current === Math.min(360, next) ? current : Math.min(360, next));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -22,7 +22,7 @@ const GoogleSignInButton = ({ onSuccess, onError }) => {
   return (
     <div className="google-btn-container" ref={containerRef}>
       {API_CONFIG.GOOGLE_CLIENT_ID ? width ? (
-        <GoogleLogin key={width} onSuccess={onSuccess} onError={onError} width={width} size="large" theme="outline" shape="rectangular" text="continue_with" logo_alignment="left" useOneTap={false} auto_select={false} />
+        <GoogleLogin key={width} onSuccess={onSuccess} onError={onError} width={width} size="large" theme="filled_black" shape="pill" text="continue_with" logo_alignment="left" useOneTap={false} auto_select={false} />
       ) : <span aria-hidden="true" /> : <p>Google sign-in is unavailable. Continue with email and password.</p>}
     </div>
   );
