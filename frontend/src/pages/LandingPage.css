@@ -66,6 +66,10 @@ body.landing-body, .landing-page { background: #edf3e9; }
 .dark .landing-page .hero { background: radial-gradient(circle at 80% 20%, #37553b, transparent 38%), #213a29; }
 .dark .landing-page .hero-title, .dark .landing-page .hero-practice h2 { color: #f0f7e9; }
 .dark .landing-page .hero-title em, .dark .landing-page .hero-kicker { color: #b6e1af; }
+.dark .landing-page .hero-secondary { background: #e5f1df; border-color: #e5f1df; color: #17432b; }
+.dark .landing-page .hero-secondary:hover { background: #fff; color: #123c27; }
+.dark .landing-page .hero-primary { background: #b9dfaf; color: #173b27; box-shadow: 0 12px 26px rgba(0,0,0,.18); }
+.dark .landing-page .hero-primary:hover { background: #d3f0c8; color: #123722; }
 .dark .landing-page .hero-subtitle, .dark .landing-page .hero-note, .dark .landing-section-heading p, .dark .landing-step p, .dark .landing-footer { color: #c3d7c6; }
 .dark .landing-section-heading > span { color: #b9dfb0; }
 .dark .landing-step { background: linear-gradient(150deg, #2b4531, #233b2b); border-color: #55715a; }
