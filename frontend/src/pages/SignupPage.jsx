@@ -136,17 +136,12 @@ const SignupPage = () => {
 
   return (
     <div className="auth-container auth-signup">
-      <aside className="auth-story" aria-label="About MindfulByte">
-        <span className="auth-eyebrow">A little space to grow</span>
-        <h1>Start small. <em>Feel the difference.</em></h1>
-        <p>Build a daily practice of learning and reflection at your own pace. Your next insight is waiting.</p>
-        <div className="auth-story-card"><span>01 / 03</span><strong>Every fresh perspective starts somewhere.</strong><span>Explore · Reflect · Grow</span></div>
-      </aside>
+      <nav className="auth-topbar" aria-label="Account navigation">
+        <Link to="/" className="auth-brand"><BiIcons.BiCalendarCheck aria-hidden="true" /> MindfulByte</Link>
+        <Link to="/" className="auth-back">← Back to home</Link>
+      </nav>
       <div className="auth-form-container">
         <div className="auth-header">
-          <div className="logo">
-            <BiIcons.BiCalendarCheck /> MindfulByte
-          </div>
           <span className="auth-eyebrow">BEGIN YOUR JOURNEY</span>
           <h2>Find your rhythm.</h2>
           <p>Create your space for daily discovery.</p>
