@@ -1,8 +1,7 @@
 import { useContext, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowUpRight, FiBookOpen, FiCheckCircle, FiCompass, FiMoon, FiSun } from 'react-icons/fi';
+import { FiArrowUpRight, FiBookOpen, FiCheckCircle, FiCompass } from 'react-icons/fi';
 import AuthContext from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import Hero from '../components/Hero';
 import './LandingPage.css';
 
@@ -14,7 +13,6 @@ const steps = [
 
 const LandingPage = () => {
   const { user } = useContext(AuthContext);
-  const { isDark, toggleTheme } = useTheme();
   useEffect(() => {
     document.body.classList.add('landing-body');
     return () => document.body.classList.remove('landing-body');
@@ -25,7 +23,6 @@ const LandingPage = () => {
       <header className="landing-nav">
         <Link className="landing-brand" to="/" aria-label="MindfulByte home"><span aria-hidden="true">✳</span> MindfulByte</Link>
         <nav aria-label="Landing navigation">
-          <button type="button" className="landing-theme" onClick={toggleTheme} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>{isDark ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />} {isDark ? 'Light' : 'Dark'}</button>
           <a href="#how-it-works">How it works</a>
           <Link to={user ? '/dashboard' : '/login'}>{user ? 'Dashboard' : 'Log in'}</Link>
           <Link className="landing-nav-cta" to={user ? '/dashboard' : '/signup'}>{user ? 'Open app' : 'Get started'} <FiArrowUpRight aria-hidden="true" /></Link>

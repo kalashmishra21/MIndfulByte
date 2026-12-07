@@ -2,18 +2,15 @@ import React, { useState, useContext, useRef, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import * as BiIcons from 'react-icons/bi';
 import * as FaIcons from 'react-icons/fa';
-import * as MdIcons from 'react-icons/md';
 import axios from '../utils/http';
 import AuthContext from '../context/AuthContext';
 import StreakContext from '../context/StreakContext';
-import { useTheme } from '../context/ThemeContext';
 import { getApiUrl, ENDPOINTS } from '../utils/config';
 import './Header.css';
 
 const Header = () => {
   const { user, logout } = useContext(AuthContext);
   const { streak } = useContext(StreakContext);
-  const { isDark, toggleTheme } = useTheme();
   const [showBadgeNotification, setShowBadgeNotification] = useState(false);
   const [newBadge, setNewBadge] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -178,19 +175,6 @@ const Header = () => {
           <span className="streak-count">{streak.currentStreak}</span>
         </button>
 
-        <button 
-          onClick={toggleTheme} 
-          className="theme-button"
-          title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          {isDark ? (
-            <MdIcons.MdLightMode className="theme-icon" />
-          ) : (
-            <MdIcons.MdDarkMode className="theme-icon" />
-          )}
-        </button>
-        
         <div className="profile-dropdown" ref={dropdownRef}>
           <button 
             className="profile-button"

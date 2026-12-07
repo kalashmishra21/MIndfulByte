@@ -113,8 +113,6 @@
 }
 .hero-scene .hero-practice-tabs button.active { box-shadow: 0 6px 16px rgba(39,100,76,.2), inset 0 1px rgba(255,255,255,.18); }
 @keyframes scene-float { to { transform: translateY(-18px) rotate(8deg); } }
-.dark .hero-scene-layer { background: linear-gradient(145deg, #385c43, #294833); border-color: rgba(183,219,183,.23); }
-.dark .hero-scene .hero-practice { background: linear-gradient(145deg, #e8f0df, #d3e5d1); }
 @media (max-width: 950px) { .hero-scene { margin-inline: auto; } .hero-scene .hero-practice { transform: none; } }
 @media (max-width: 540px) {
   .hero-scene-layer { inset: 12px -4px -9px 10px; }

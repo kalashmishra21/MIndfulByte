@@ -107,26 +107,10 @@ body.auth-page { min-height: 100%; padding-top: 0; overflow-x: hidden; overflow-
 @media (prefers-reduced-motion: reduce) { .auth-button, .form-input { transition: none; } .auth-button:hover:not(:disabled) { transform: none; } }
 
 .auth-nav-actions { display: flex; align-items: center; gap: 1rem; }
-.auth-theme:hover { background: #fff; transform: translateY(-2px); }
 .auth-button { border-radius: 999px; background: #205c42; box-shadow: 0 9px 22px rgba(26,87,54,.19); transition: background .22s ease, transform .22s ease, box-shadow .22s ease; }
 .auth-button:hover:not(:disabled) { background: #174b35; }
 .auth-button:active:not(:disabled) { transform: translateY(0) scale(.985); }
 .auth-signup .terms-checkbox label { min-width: 0; overflow-wrap: anywhere; }
 .auth-signup .auth-form-container { max-width: calc(100% - 1.25rem); }
-@media (max-width: 560px) { .auth-nav-actions { gap: .55rem; } .auth-theme { padding: .48rem .65rem; font-size: .76rem; } }
-.dark body.auth-page { background: #17271d; }
-.dark .auth-container { background: radial-gradient(circle at 15% 18%, rgba(68,112,75,.3), transparent 30rem), #17271d; color: #edf5e9; --auth-ink: #edf5e9; --auth-muted: #c1d3c2; --auth-accent: #b9e4b7; }
-.dark .auth-form-container { background: rgba(31,52,37,.94); border-color: #5a745b; box-shadow: 0 25px 60px rgba(0,0,0,.24); }
-.dark .auth-brand, .dark .auth-back, .dark .auth-eyebrow, .dark .auth-redirect a { color: #d5efd0; }
-.dark .auth-theme { background: #2c4933; border-color: #638769; color: #edf5e9; }
-.dark .auth-theme:hover { background: #365b3e; }
-.dark .form-input { background: #233c2b; border-color: #718c73; color: #f5fbf2; }
-.dark .form-input::placeholder { color: #b5c9b7; }
-.dark .password-toggle { color: #d0e7ce; }
-.dark .password-toggle:hover { background: #365b3e; }
-.dark .auth-button { background: #b9dfaf; color: #183c29; }
-.dark .auth-button:hover:not(:disabled) { background: #d2f1c6; }
-.dark .message.error { background: #5a302d; color: #ffe3db; }
-.dark .message.info { background: #263e58; color: #e1efff; }
-.dark .message.success { background: #294c35; color: #dcf3d7; }
-@media (prefers-reduced-motion: reduce) { .auth-button, .auth-theme { transition: none; } .auth-button:hover:not(:disabled), .auth-theme:hover { transform: none; } }
+@media (max-width: 560px) { .auth-nav-actions { gap: .55rem; } }
+@media (prefers-reduced-motion: reduce) { .auth-button { transition: none; } .auth-button:hover:not(:disabled) { transform: none; } }
