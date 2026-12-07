@@ -7,54 +7,6 @@ const getProfile = async (id, token) => {
   return data?.[0] || null;
 };
 
-const profileResponse = (profile, session) => ({
-  _id: profile.id,
-  firstName: profile.first_name,
-  lastName: profile.last_name,
-  email: profile.email,
-  ...(profile.phone ? { phone: profile.phone } : {}),
-  ...(profile.profile_picture ? { profilePicture: profile.profile_picture } : {}),
-  role: profile.role,
-  token: session.access_token,
-  refreshToken: session.refresh_token,
-  expiresAt: Date.now() + (session.expires_in || 3600) * 1000,
-});
-
-const completeSignIn = async (req, res, session, status = 200) => {
-  if (!session?.access_token || !session.user?.id) {
-    return res.status(202).json({
-      requiresEmailConfirmation: true,
-      message: 'Check your email to confirm your account before signing in.',
-    });
-  }
-  const profile = await getProfile(session.user.id, session.access_token);
-  if (!profile) return res.status(503).json({ message: 'Your profile is still being prepared. Please retry shortly.' });
-  return res.status(status).json(profileResponse(profile, session));
-};
-
-const registerUser = asyncHandler(async (req, res) => {
-  const { firstName, lastName = '', email, password } = req.body;
-  const { data } = await authRequest('/signup', {
-    method: 'POST',
-    body: {
-      email: email.trim().toLowerCase(), password,
-      data: { first_name: firstName.trim(), last_name: lastName.trim(), full_name: `${firstName.trim()} ${lastName.trim()}`.trim() },
-    },
-  });
-  return completeSignIn(req, res, data, 201);
-});
-
-const loginUser = asyncHandler(async (req, res) => {
-  const { email, password } = req.body || {};
-  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
-    return res.status(400).json({ message: 'Email and password are required' });
-  }
-  const { data } = await authRequest('/token?grant_type=password', {
-    method: 'POST', body: { email: email.trim().toLowerCase(), password },
-  });
-  return completeSignIn(req, res, data);
-});
-
 const getUserProfile = asyncHandler(async (req, res) => {
   const profile = await getProfile(req.user._id, req.authToken);
   if (!profile) return res.status(404).json({ message: 'User not found' });
@@ -157,22 +109,7 @@ const changePassword = asyncHandler(async (req, res) => {
   res.json({ message: 'Password updated successfully' });
 });
 
-const refreshSession = asyncHandler(async (req, res) => {
-  if (typeof req.body?.refreshToken !== 'string' || !req.body.refreshToken) {
-    return res.status(400).json({ message: 'Refresh token is required' });
-  }
-  const { data } = await authRequest('/token?grant_type=refresh_token', {
-    method: 'POST', body: { refresh_token: req.body.refreshToken },
-  });
-  return completeSignIn(req, res, data);
-});
-
-const logoutUser = asyncHandler(async (req, res) => {
-  await authRequest('/logout', { method: 'POST', token: req.authToken });
-  res.status(204).end();
-});
-
 module.exports = {
-  registerUser, loginUser, getUserProfile, updateUserProfile,
-  uploadProfilePicture, removeProfilePicture, changePassword, refreshSession, logoutUser,
+  getUserProfile, updateUserProfile,
+  uploadProfilePicture, removeProfilePicture, changePassword,
 };

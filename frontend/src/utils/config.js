@@ -5,10 +5,6 @@ export const API_CONFIG = {
 
 // API endpoints
 export const ENDPOINTS = {
-  // Auth endpoints
-  REGISTER: '/api/users',
-  LOGIN: '/api/users/login',
-  
   // User endpoints
   PROFILE: '/api/users/profile',
   UPLOAD_PROFILE_PICTURE: '/api/users/upload-profile-picture',

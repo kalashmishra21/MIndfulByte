@@ -2,17 +2,12 @@ const express = require('express');
 const multer = require('multer');
 const router = express.Router();
 const {
-  registerUser,
-  loginUser,
-  refreshSession,
-  logoutUser,
   getUserProfile,
   updateUserProfile,
   uploadProfilePicture,
   removeProfilePicture,
   changePassword,
 } = require('../controllers/userController');
-const { validateUserRegistration } = require('../middleware/validation');
 const { protect } = require('../middleware/authMiddleware');
 
 const fileFilter = (req, file, cb) => {
@@ -20,11 +15,6 @@ const fileFilter = (req, file, cb) => {
   cb(new Error('Choose a JPG, PNG, or WebP image'), false);
 };
 const upload = multer({ storage: multer.memoryStorage(), fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });
-
-router.post('/', validateUserRegistration, registerUser);
-router.post('/login', loginUser);
-router.post('/refresh', refreshSession);
-router.post('/logout', protect, logoutUser);
 
 router.get('/profile', protect, getUserProfile);
 router.put('/profile', protect, updateUserProfile);
