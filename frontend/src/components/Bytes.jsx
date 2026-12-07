@@ -109,7 +109,7 @@ const Bytes = () => {
           const streakShownToday = localStorage.getItem(`streak_shown_${today}_user_${user._id}`);
           
           if (isSameDay && 
-              savedData.selectedOption === byteData.quiz.correctAnswer && 
+              savedData.selectedOption === byteData.quiz?.correctAnswer &&
               !streakShownToday) {
             
             localStorage.setItem(`streak_shown_${today}_user_${user._id}`, 'true');
@@ -189,7 +189,7 @@ const Bytes = () => {
 
   // Handle answer submission
   const handleSubmit = async () => {
-    if (!todayByte?._id || !user?._id) {
+    if (!todayByte?._id || !user?._id || !todayByte.quiz) {
       console.error('Cannot submit: missing today\'s byte or user data');
       return;
     }
@@ -263,7 +263,7 @@ const Bytes = () => {
         <div className="byte-card" onPointerMove={tiltCard} onPointerLeave={resetCardTilt}>
           {!submitted && (
             <div className="welcome-message">
-              <p>📚 Welcome! Answer today's byte to start your learning streak!</p>
+              <p>Read today's idea, then try a fresh thinking challenge.</p>
             </div>
           )}
           
@@ -337,6 +337,7 @@ const Bytes = () => {
           <Link to={`/byte/${todayByte._id}`} className="read-more-link">
             Read more <BiIcons.BiRightArrowAlt />
           </Link>
+          <Link to="/practice" className="read-more-link">Try live questions <BiIcons.BiRightArrowAlt /></Link>
         </div>
       )}
     </section>

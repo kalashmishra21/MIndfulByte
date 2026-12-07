@@ -33,6 +33,7 @@ app.get('/ready', async (req, res) => {
 });
 
 app.use('/api/byte', require('./routes/byteRoutes'));
+app.use('/api/practice', require('./routes/practiceRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/bookmarks', require('./routes/bookmarkRoutes'));
 app.use('/api/streaks', require('./routes/streakRoutes'));
