@@ -24,7 +24,7 @@ const SignupPage = () => {
   // Redirect if already logged in
   useEffect(() => {
     if (user) {
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     }
   }, [user, navigate]);
 
@@ -88,7 +88,7 @@ const SignupPage = () => {
         setSuccessMessage(userData.message || 'Check your email to confirm your account before signing in.');
       } else if (userData?.token) {
         setSuccessMessage('Account created successfully! Redirecting...');
-        navigate('/', { replace: true });
+        navigate('/dashboard', { replace: true });
       }
     } catch (error) {
       console.error('Signup error:', error);
@@ -113,7 +113,7 @@ const SignupPage = () => {
       const userData = await googleLogin(credentialResponse.credential);
       if (userData) {
         setSuccessMessage('Google signup successful! Redirecting...');
-        navigate('/', { replace: true });
+        navigate('/dashboard', { replace: true });
       }
     } catch (error) {
       console.error('Google signup error:', error);

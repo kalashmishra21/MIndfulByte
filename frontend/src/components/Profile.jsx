@@ -45,7 +45,7 @@ const Profile = () => {
 
     const handleDialogKeyDown = (event) => {
       if (event.key === 'Escape') {
-        navigate('/');
+        navigate('/dashboard');
         return;
       }
 
@@ -277,7 +277,7 @@ const Profile = () => {
         {/* Header with close button */}
         <div className="profile-modal-header">
           <h1 id="profile-heading">Profile Settings</h1>
-          <button ref={closeButtonRef} onClick={() => navigate('/')} className="close-button" aria-label="Close profile settings">
+          <button ref={closeButtonRef} onClick={() => navigate('/dashboard')} className="close-button" aria-label="Close profile settings">
             <AiIcons.AiOutlineClose />
           </button>
         </div>
