@@ -32,3 +32,46 @@ body.landing-body { padding-top: 0; background: #edf3e9; }
 @media (max-width: 850px) { .landing-step-grid { grid-template-columns: 1fr; } .landing-step { min-height: 0; } }
 @media (max-width: 540px) { .landing-nav { padding-inline: 1rem; } .landing-nav nav { gap: .6rem; } .landing-nav nav a:first-child { display: none; } .landing-nav nav a { font-size: .8rem; } .landing-nav .landing-nav-cta { padding: .65rem .75rem; } .landing-brand { font-size: 1rem; } .landing-steps { padding-inline: 1.2rem; } .landing-footer { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { .landing-step { transition: none; } .landing-step:hover { transform: none; } }
+
+/* Keep the reflection preview prominent while the rest of the page stays concise. */
+body.landing-body, .landing-page { background: #edf3e9; }
+.landing-nav { min-height: 66px; padding-block: .55rem; }
+.landing-nav nav button, .auth-theme { border: 1px solid #adc7b1; border-radius: 999px; background: rgba(255,255,255,.58); color: #204a34; padding: .55rem .85rem; font: inherit; font-size: .82rem; font-weight: 750; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+.landing-nav nav button:hover { background: #fff; transform: translateY(-2px); }
+.landing-page .hero { min-height: 0; padding-top: clamp(3.25rem, 6vw, 5.5rem); padding-bottom: clamp(3.5rem, 6vw, 5.5rem); }
+.landing-page .hero-content { grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr); gap: clamp(2rem, 5vw, 5rem); }
+.landing-page .hero-title { font-size: clamp(3.2rem, 5vw, 5.4rem); }
+.landing-page .hero-subtitle { margin: 1rem 0 1.4rem; line-height: 1.55; }
+.landing-page .hero-kicker { margin-bottom: 1rem; }
+.landing-page .hero-note { margin-top: 1.6rem; }
+.landing-page .hero-scroll { display: none; }
+.landing-steps { padding-block: clamp(2.8rem, 5vw, 4.5rem); }
+.landing-section-heading { margin-bottom: 1.65rem; }
+.landing-section-heading h2, .landing-invite h2 { font-size: clamp(2.2rem, 3.7vw, 3.5rem); }
+.landing-step-grid { gap: .85rem; }
+.landing-step { min-height: 210px; padding: 1.4rem; border-radius: 18px; }
+.landing-step-icon { width: 46px; height: 46px; font-size: 1.25rem; }
+.landing-step h3 { margin: 1.15rem 0 .4rem; font-size: clamp(1.35rem, 1.7vw, 1.7rem); }
+.landing-step p { margin: 0; color: #3f5b49; line-height: 1.48; }
+.landing-invite { margin-bottom: 1.5rem; padding-block: clamp(2.6rem, 4vw, 3.7rem); }
+.landing-footer { padding-block: 1rem; }
+.landing-page :is(a, button):focus-visible { outline: 3px solid #36714d; outline-offset: 4px; }
+@media (max-width: 950px) { .landing-page .hero-content { grid-template-columns: 1fr; } .landing-page .hero-scene { max-width: 520px; } }
+@media (max-width: 540px) { .landing-nav nav a:nth-child(2) { display: none; } .landing-page .hero-title { font-size: clamp(2.8rem, 11vw, 3.7rem); } .landing-page .hero { padding-block: 2.5rem; } .landing-step-grid { gap: .7rem; } }
+.dark body.landing-body, .dark .landing-page { background: #17271d; color: #edf5e9; }
+.dark .landing-nav { background: #1d3023; border-color: #3c5843; }
+.dark .landing-brand, .dark .landing-nav nav a, .dark .landing-section-heading h2, .dark .landing-step h3, .dark .landing-footer span:first-child { color: #eff7e9; }
+.dark .landing-nav .landing-nav-cta { background: #b8ddae; color: #173b28; }
+.dark .landing-nav nav button { background: #294531; border-color: #5e8765; color: #f0f8e8; }
+.dark .landing-page .hero { background: radial-gradient(circle at 80% 20%, #37553b, transparent 38%), #213a29; }
+.dark .landing-page .hero-title, .dark .landing-page .hero-practice h2 { color: #f0f7e9; }
+.dark .landing-page .hero-title em, .dark .landing-page .hero-kicker { color: #b6e1af; }
+.dark .landing-page .hero-subtitle, .dark .landing-page .hero-note, .dark .landing-section-heading p, .dark .landing-step p, .dark .landing-footer { color: #c3d7c6; }
+.dark .landing-section-heading > span { color: #b9dfb0; }
+.dark .landing-step { background: linear-gradient(150deg, #2b4531, #233b2b); border-color: #55715a; }
+.dark .landing-step-top { color: #c7dac8; }
+.dark .landing-step-icon { background: #365b3d; color: #d7f2cf; }
+.dark .landing-invite { background: radial-gradient(circle at 80% 25%, #345a40, transparent 35%), #102f20; border: 1px solid #54775a; }
+.dark .landing-page .hero-practice { background: linear-gradient(145deg, #e8f0df, #d3e5d1); }
+.dark .landing-page .hero-practice h2 { color: #23352e; }
+@media (prefers-reduced-motion: reduce) { .landing-nav nav button { transition: none; } .landing-nav nav button:hover { transform: none; } }

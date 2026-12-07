@@ -2,9 +2,11 @@ import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import AuthContext from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import './Auth.css';
 import * as BiIcons from 'react-icons/bi';
 import * as FaIcons from 'react-icons/fa';
+import { FiMoon, FiSun } from 'react-icons/fi';
 
 const SignupPage = () => {
   const [formData, setFormData] = useState({
@@ -20,6 +22,7 @@ const SignupPage = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const { register, googleLogin, error, clearError, user, submitting } = useContext(AuthContext);
   const navigate = useNavigate();
+  const { isDark, toggleTheme } = useTheme();
 
   // Redirect if already logged in
   useEffect(() => {
@@ -138,7 +141,7 @@ const SignupPage = () => {
     <div className="auth-container auth-signup">
       <nav className="auth-topbar" aria-label="Account navigation">
         <Link to="/" className="auth-brand"><BiIcons.BiCalendarCheck aria-hidden="true" /> MindfulByte</Link>
-        <Link to="/" className="auth-back">← Back to home</Link>
+        <div className="auth-nav-actions"><button type="button" className="auth-theme" onClick={toggleTheme} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>{isDark ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />} {isDark ? 'Light' : 'Dark'}</button><Link to="/" className="auth-back">← Back to home</Link></div>
       </nav>
       <div className="auth-form-container">
         <div className="auth-header">
