@@ -1,8 +1,6 @@
 // API Configuration
 export const API_CONFIG = {
   BASE_URL: import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5001' : 'https://mindfulbyte.onrender.com'),
-  GOOGLE_CLIENT_ID: import.meta.env.VITE_GOOGLE_CLIENT_ID || 
-                   '530698123278-3cn31ts9qdpn2ted90mnfds3rg0kbcgb.apps.googleusercontent.com'
 };
 
 // API endpoints
@@ -10,7 +8,6 @@ export const ENDPOINTS = {
   // Auth endpoints
   REGISTER: '/api/users',
   LOGIN: '/api/users/login',
-  GOOGLE_AUTH: '/api/users/google',
   
   // User endpoints
   PROFILE: '/api/users/profile',

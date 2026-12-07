@@ -187,7 +187,6 @@ const Profile = () => {
       // Update user context
       const updatedUser = { ...user, ...response.data };
       setUser(updatedUser);
-      localStorage.setItem('user', JSON.stringify(updatedUser));
       
       setMessage({ text: response.data.message || 'Profile updated successfully!', type: 'success' });
       setEditingField(null); // Close edit mode

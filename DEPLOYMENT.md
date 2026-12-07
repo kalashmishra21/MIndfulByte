@@ -10,7 +10,7 @@ If the existing backend service does not sync Blueprint environment values autom
 - `SUPABASE_PUBLISHABLE_KEY`: the active publishable key from the MindfulByte Supabase project
 - `FRONTEND_URL`: `https://mindfulbyte-frontend.onrender.com`
 
-The frontend needs `VITE_API_BASE_URL=https://mindfulbyte.onrender.com` and the Google Web OAuth client ID as `VITE_GOOGLE_CLIENT_ID`. Frontend `VITE_` values are embedded in the browser bundle and must never contain secrets.
+The frontend needs `VITE_API_BASE_URL=https://mindfulbyte.onrender.com`, `VITE_SUPABASE_URL`, and the public `VITE_SUPABASE_PUBLISHABLE_KEY`. The production bundle has public defaults for the MindfulByte project. Frontend `VITE_` values are embedded in the browser bundle and must never contain secrets.
 
 After deploy, check `https://mindfulbyte.onrender.com/health` and `/ready`. `/ready` returns 200 only when the Supabase Data API and `public.bytes` table are reachable. The new database includes three starter Bytes so the home and browse views have content on first launch.
 
@@ -18,7 +18,7 @@ After deploy, check `https://mindfulbyte.onrender.com/health` and `/ready`. `/re
 
 Email signups may require the user to confirm their email before signing in. In Authentication → URL Configuration, set the site URL to the frontend origin and allow the local and production signup confirmation URLs.
 
-For Google sign-in, enable Google in Authentication → Sign In / Providers, add the existing Google Web OAuth client ID and its client secret, and add the callback URL shown by Supabase to the Google Cloud OAuth client's authorized redirect URIs. The client ID used by `VITE_GOOGLE_CLIENT_ID` must match the configured provider. The sign-in button cannot complete until this provider setup is saved.
+For Google sign-in, enable Google in Authentication → Sign In / Providers, add a Google Web OAuth client ID and its client secret, and add the callback URL shown by Supabase to the Google Cloud OAuth client's authorized redirect URIs. Add `https://mindfulbyte-frontend.onrender.com/dashboard` to Supabase's allowed redirect URLs. The app now starts Supabase OAuth directly; the sign-in button cannot complete until the provider setup is saved.
 
 The API validates Supabase access tokens with Auth and sends each user's token to Postgres so row-level security stays in force. It does not need or use a service-role key.
 

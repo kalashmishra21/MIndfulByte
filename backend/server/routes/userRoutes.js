@@ -4,7 +4,6 @@ const router = express.Router();
 const {
   registerUser,
   loginUser,
-  googleAuth,
   refreshSession,
   logoutUser,
   getUserProfile,
@@ -24,7 +23,6 @@ const upload = multer({ storage: multer.memoryStorage(), fileFilter, limits: { f
 
 router.post('/', validateUserRegistration, registerUser);
 router.post('/login', loginUser);
-router.post('/google', googleAuth);
 router.post('/refresh', refreshSession);
 router.post('/logout', protect, logoutUser);
 

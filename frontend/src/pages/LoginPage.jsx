@@ -82,14 +82,9 @@ const LoginPage = () => {
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse) => {
+  const handleGoogleSuccess = async () => {
     try {
-      if (!credentialResponse.credential) throw new Error('Google did not return a credential');
-      const userData = await googleLogin(credentialResponse.credential);
-      if (userData) {
-        setSuccessMessage('Google login successful! Redirecting...');
-        navigate('/dashboard', { replace: true });
-      }
+      await googleLogin();
     } catch (error) {
       console.error('Google login error:', error);
       let errorMessage = 'Failed to sign in with Google';
@@ -104,11 +99,6 @@ const LoginPage = () => {
       
       setErrorMessage(errorMessage);
     }
-  };
-
-  const handleGoogleError = (error) => {
-    console.error('Google login error:', error);
-    setErrorMessage('Failed to sign in with Google. Please try again or use email/password.');
   };
 
   return (
@@ -199,7 +189,7 @@ const LoginPage = () => {
           <span>OR</span>
         </div>
         
-        <GoogleSignInButton onSuccess={handleGoogleSuccess} onError={handleGoogleError} />
+        <GoogleSignInButton onClick={handleGoogleSuccess} disabled={submitting} />
         
         <p className="auth-redirect">
           Don't have an account? <Link to="/signup">Sign up</Link>

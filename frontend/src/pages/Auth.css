@@ -76,9 +76,6 @@ body.auth-page { min-height: 100%; padding-top: 0; overflow-x: hidden; overflow-
 .terms-checkbox input { flex: none; width: 17px; height: 17px; margin-top: .16rem; accent-color: var(--auth-accent); }
 .divider { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; color: var(--auth-muted); font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
 .divider::before, .divider::after { content: ''; height: 1px; flex: 1; background: #d6e2d5; }
-.google-btn-container { box-sizing: border-box; display: flex; justify-content: center; align-items: center; width: 100%; min-width: 0; min-height: 48px; overflow: hidden; color: var(--auth-muted); text-align: center; font-size: .85rem; }
-.google-btn-container > div { display: flex; justify-content: center; align-items: center; min-width: 0; max-width: 100%; }
-.google-btn-container iframe { display: block; max-width: 100% !important; }
 .auth-redirect { margin: 1.4rem 0 0; color: var(--auth-muted); text-align: center; font-size: .9rem; }
 .auth-redirect a { color: #24694d; font-weight: 800; text-underline-offset: 3px; }
 .message { display: flex; align-items: flex-start; gap: .6rem; margin-bottom: 1.25rem; padding: .85rem 1rem; border-radius: 10px; font-size: .88rem; line-height: 1.5; }
@@ -117,9 +114,6 @@ body.auth-page { min-height: 100%; padding-top: 0; overflow-x: hidden; overflow-
 .auth-button { border-radius: 999px; background: #205c42; box-shadow: 0 9px 22px rgba(26,87,54,.19); transition: background .22s ease, transform .22s ease, box-shadow .22s ease; }
 .auth-button:hover:not(:disabled) { background: #174b35; }
 .auth-button:active:not(:disabled) { transform: translateY(0) scale(.985); }
-.google-btn-container { width: min(100%, 360px); margin-inline: auto; border-radius: 999px; background: #fff; box-shadow: 0 5px 15px rgba(28,67,45,.08); transition: transform .22s ease, box-shadow .22s ease; }
-.google-btn-container:hover, .google-btn-container:focus-within { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(28,67,45,.18); }
-.google-btn-container:active { transform: translateY(0) scale(.985); }
 .auth-signup .terms-checkbox label { min-width: 0; overflow-wrap: anywhere; }
 .auth-signup .auth-form-container { max-width: calc(100% - 1.25rem); }
 @media (max-width: 560px) { .auth-nav-actions { gap: .55rem; } .auth-theme { padding: .48rem .65rem; font-size: .76rem; } }
@@ -136,8 +130,14 @@ body.auth-page { min-height: 100%; padding-top: 0; overflow-x: hidden; overflow-
 .dark .auth-button { background: #b9dfaf; color: #183c29; }
 .dark .auth-button:hover:not(:disabled) { background: #d2f1c6; }
 .dark .divider::before, .dark .divider::after { background: #5d775f; }
-.dark .google-btn-container { background: #fff; color: #23352e; }
 .dark .message.error { background: #5a302d; color: #ffe3db; }
 .dark .message.info { background: #263e58; color: #e1efff; }
 .dark .message.success { background: #294c35; color: #dcf3d7; }
-@media (prefers-reduced-motion: reduce) { .auth-button, .google-btn-container, .auth-theme { transition: none; } .auth-button:hover:not(:disabled), .google-btn-container:hover, .google-btn-container:focus-within, .auth-theme:hover { transform: none; } }
+.google-auth-button { display: flex; align-items: center; justify-content: center; gap: .8rem; width: min(100%, 360px); min-height: 48px; margin-inline: auto; border: 1px solid #bdcec0; border-radius: 999px; background: #fff; color: #203d30; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 6px 17px rgba(28,67,45,.1); transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.google-auth-button svg { font-size: 1.45rem; }
+.google-auth-button:hover { transform: translateY(-3px); border-color: #5b9270; box-shadow: 0 13px 25px rgba(28,67,45,.17); }
+.google-auth-button:active { transform: scale(.98); }
+.google-auth-button:disabled { opacity: .6; cursor: wait; }
+.dark .google-auth-button { background: #eef5e8; color: #173b27; border-color: #98bba0; }
+@media (prefers-reduced-motion: reduce) { .google-auth-button { transition: none; } .google-auth-button:hover, .google-auth-button:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-button, .auth-theme { transition: none; } .auth-button:hover:not(:disabled), .auth-theme:hover { transform: none; } }

@@ -1,17 +1,13 @@
 import axios from 'axios';
-import { getApiUrl } from './config';
+import { supabase } from './supabase';
 
 const client = axios.create({ timeout: 20000 });
-const readSavedUser = () => {
-  try { return JSON.parse(localStorage.getItem('user') || 'null'); }
-  catch { return null; }
-};
 
-client.interceptors.request.use(config => {
-  const user = readSavedUser();
-  if (user?.token) {
+client.interceptors.request.use(async config => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.access_token) {
     config.headers = config.headers || {};
-    config.headers.Authorization = `Bearer ${user.token}`;
+    config.headers.Authorization = `Bearer ${session.access_token}`;
   }
   return config;
 });
@@ -19,23 +15,11 @@ client.interceptors.request.use(config => {
 client.interceptors.response.use(response => response, async error => {
   const original = error.config;
   if (error.response?.status !== 401 || !original || original._sessionRetried) throw error;
-  const url = String(original.url || '');
-  if (/\/api\/users(?:$|\/login$|\/google$|\/refresh$|\/logout$)/.test(url)) throw error;
-
-  const saved = readSavedUser();
-  if (!saved?.refreshToken) throw error;
   original._sessionRetried = true;
-  try {
-    const { data } = await axios.post(getApiUrl('/api/users/refresh'), { refreshToken: saved.refreshToken }, { timeout: 20000 });
-    if (!data?.token || !data?.refreshToken) throw new Error('Session refresh did not return a new session');
-    localStorage.setItem('user', JSON.stringify(data));
-    original.headers = original.headers || {};
-    original.headers.Authorization = `Bearer ${data.token}`;
-    return client(original);
-  } catch {
-    localStorage.removeItem('user');
-    throw error;
-  }
+  const { data, error: refreshError } = await supabase.auth.refreshSession();
+  if (refreshError || !data.session?.access_token) throw error;
+  original.headers.Authorization = `Bearer ${data.session.access_token}`;
+  return client(original);
 });
 
 export default client;
