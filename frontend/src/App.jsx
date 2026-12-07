@@ -16,6 +16,7 @@ import Profile from './components/Profile';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import LandingPage from './pages/LandingPage';
+import PracticePage from './pages/PracticePage';
 import Footer from './components/Footer';
 import './app-polish.css';
 
@@ -76,6 +77,7 @@ const App = () => {
                     </MainLayout>
                   </ProtectedRoute>
                 } />
+                <Route path="/practice" element={<ProtectedRoute><MainLayout><PracticePage /></MainLayout></ProtectedRoute>} />
                 <Route path="/byte/:id" element={
                   <ProtectedRoute>
                     <MainLayout>

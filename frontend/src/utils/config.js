@@ -19,6 +19,7 @@ export const ENDPOINTS = {
   TODAY_BYTE: '/api/byte/today',
   ALL_BYTES: '/api/byte',
   BYTE_DETAIL: '/api/byte',
+  PRACTICE: '/api/practice/questions',
   
   // Bookmark endpoints
   BOOKMARKS: '/api/bookmarks',

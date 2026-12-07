@@ -155,6 +155,10 @@ const Header = () => {
             <BiIcons.BiCollection />
             <span>All Bytes</span>
           </NavLink>
+          <NavLink to="/practice" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} aria-label="Practice">
+            <BiIcons.BiBrain />
+            <span>Practice</span>
+          </NavLink>
           
           <NavLink to="/bookmarks" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} aria-label="Bookmarks">
             <BiIcons.BiBookmarkAlt />

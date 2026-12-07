@@ -14,6 +14,7 @@ const Footer = () => (
         <nav className="footer-links-inline" aria-label="Footer navigation">
           <Link to="/dashboard">Today's byte</Link>
           <Link to="/all-bytes">Explore bytes</Link>
+          <Link to="/practice">Thinking practice</Link>
           <Link to="/bookmarks">Bookmarks</Link>
           <Link to="/badges">Your badges</Link>
         </nav>

@@ -8,11 +8,8 @@ const serializeByte = row => row && ({
   example: row.example,
   category: row.category,
   datePublished: row.date_published,
-  quiz: {
-    question: row.quiz_question,
-    options: row.quiz_options,
-    correctAnswer: row.quiz_correct_answer,
-  },
+  // Practice questions come from the external provider, never from stored Bytes.
+  quiz: null,
   tags: row.tags || [],
   createdAt: row.created_at,
   updatedAt: row.updated_at,

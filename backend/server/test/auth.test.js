@@ -128,7 +128,7 @@ test('daily Byte endpoint falls back to the latest item and preserves the API re
   const data = await result.json();
   assert.equal(reads, 2);
   assert.equal(data.data._id, '123e4567-e89b-42d3-a456-426614174000');
-  assert.deepEqual(data.data.quiz, { question: 'What helps?', options: ['Rest', 'Rush'], correctAnswer: 'Rest' });
+  assert.equal(data.data.quiz, null);
   assert.match(data.message, /most recent one/);
 });
 
