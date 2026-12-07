@@ -28,6 +28,19 @@ const Bytes = () => {
   const { streak, updateStreak } = useStreak();
   const { user } = useContext(AuthContext);
 
+  const tiltCard = event => {
+    if (event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    event.currentTarget.style.setProperty('--card-tilt-x', `${(-y * 6).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty('--card-tilt-y', `${(x * 6).toFixed(2)}deg`);
+  };
+  const resetCardTilt = event => {
+    event.currentTarget.style.removeProperty('--card-tilt-x');
+    event.currentTarget.style.removeProperty('--card-tilt-y');
+  };
+
   // Utility function to clean up old non-user-specific localStorage entries
   const cleanupOldLocalStorage = (byteId) => {
     if (!byteId) return;
@@ -247,7 +260,7 @@ const Bytes = () => {
       <h2 className="bytes-title">Today's Byte</h2>
       
       {todayByte && (
-        <div className="byte-card">
+        <div className="byte-card" onPointerMove={tiltCard} onPointerLeave={resetCardTilt}>
           {!submitted && (
             <div className="welcome-message">
               <p>📚 Welcome! Answer today's byte to start your learning streak!</p>
