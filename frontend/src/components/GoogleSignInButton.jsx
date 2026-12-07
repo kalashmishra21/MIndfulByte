@@ -1,31 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { GoogleLogin } from '@react-oauth/google';
-import { API_CONFIG } from '../utils/config';
+import { FcGoogle } from 'react-icons/fc';
 
-const GoogleSignInButton = ({ onSuccess, onError }) => {
-  const containerRef = useRef(null);
-  const [width, setWidth] = useState(null);
-
-  useLayoutEffect(() => {
-    if (!containerRef.current) return undefined;
-    const container = containerRef.current;
-    const measure = () => {
-      const next = Math.floor(container.getBoundingClientRect().width);
-      if (next > 0) setWidth(current => current === Math.min(360, next) ? current : Math.min(360, next));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div className="google-btn-container" ref={containerRef}>
-      {API_CONFIG.GOOGLE_CLIENT_ID ? width ? (
-        <GoogleLogin key={width} onSuccess={onSuccess} onError={onError} width={width} size="large" theme="outline" shape="pill" text="continue_with" logo_alignment="left" useOneTap={false} auto_select={false} />
-      ) : <span aria-hidden="true" /> : <p>Google sign-in is unavailable. Continue with email and password.</p>}
-    </div>
-  );
-};
+const GoogleSignInButton = ({ onClick, disabled }) => (
+  <button type="button" className="google-auth-button" onClick={onClick} disabled={disabled}>
+    <FcGoogle aria-hidden="true" />
+    <span>Continue with Google</span>
+  </button>
+);
 
 export default GoogleSignInButton;

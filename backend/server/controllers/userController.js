@@ -55,23 +55,6 @@ const loginUser = asyncHandler(async (req, res) => {
   return completeSignIn(req, res, data);
 });
 
-const googleAuth = asyncHandler(async (req, res) => {
-  if (typeof req.body?.credential !== 'string' || !req.body.credential) {
-    return res.status(400).json({ message: 'Google ID token is required' });
-  }
-  try {
-    const { data } = await authRequest('/token?grant_type=id_token', {
-      method: 'POST', body: { provider: 'google', id_token: req.body.credential },
-    });
-    return completeSignIn(req, res, data);
-  } catch (error) {
-    if (error.status === 400 && /provider.*(disabled|not enabled|not configured)/i.test(error.message)) {
-      error.message = 'Google sign-in is not configured in Supabase yet. Add the Google OAuth client in Authentication settings.';
-    }
-    throw error;
-  }
-});
-
 const getUserProfile = asyncHandler(async (req, res) => {
   const profile = await getProfile(req.user._id, req.authToken);
   if (!profile) return res.status(404).json({ message: 'User not found' });
@@ -190,6 +173,6 @@ const logoutUser = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
-  registerUser, loginUser, googleAuth, getUserProfile, updateUserProfile,
+  registerUser, loginUser, getUserProfile, updateUserProfile,
   uploadProfilePicture, removeProfilePicture, changePassword, refreshSession, logoutUser,
 };

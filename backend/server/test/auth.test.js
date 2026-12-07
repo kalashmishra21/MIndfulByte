@@ -75,7 +75,6 @@ test('missing JSON bodies and invalid pagination receive client errors', async (
   const barePost = path => httpFetch(base + path, { method: 'POST' });
   assert.equal((await barePost('/api/users')).status, 400);
   assert.equal((await barePost('/api/users/login')).status, 400);
-  assert.equal((await barePost('/api/users/google')).status, 400);
   assert.equal((await barePost('/api/users/refresh')).status, 400);
   assert.equal((await httpFetch(base + '/api/byte?chunkCount=1oops')).status, 400);
   assert.equal((await httpFetch(base + '/api/byte?chunkCount=10000')).status, 400);
@@ -109,16 +108,6 @@ test('refresh endpoint rotates the Supabase session and returns the current prof
   const data = await result.json();
   assert.equal(data.token, 'new-access-token');
   assert.equal(data.refreshToken, 'new-refresh-token');
-});
-
-test('Google login reports when the Supabase provider has not been configured', async () => {
-  installFetch(async url => {
-    assert.match(url, /grant_type=id_token/);
-    return response(400, { message: 'Unsupported provider: Provider is not enabled' });
-  });
-  const result = await post('/api/users/google', { credential: 'google-id-token' });
-  assert.equal(result.status, 400);
-  assert.match((await result.json()).message, /not configured in Supabase/i);
 });
 
 test('daily Byte endpoint falls back to the latest item and preserves the API response shape', async () => {

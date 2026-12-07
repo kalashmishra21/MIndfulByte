@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from './context/AuthContext';
 import { BookmarkProvider } from './context/BookmarkContext';
 import { StreakProvider } from './context/StreakContext';
@@ -18,7 +17,6 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import LandingPage from './pages/LandingPage';
 import Footer from './components/Footer';
-import { API_CONFIG } from './utils/config';
 import './app-polish.css';
 
 // Protected route component
@@ -47,19 +45,6 @@ const HomePage = () => (
 
 const App = () => {
   return (
-    <GoogleOAuthProvider
-      clientId={API_CONFIG.GOOGLE_CLIENT_ID}
-      onScriptLoadError={(error) => {
-        console.error('Failed to load Google script:', error);
-      }}
-      cookiePolicy="single_host_origin"
-      scope="email profile"
-      hostedDomain=""
-      uxMode="popup"
-      autoSelect={false}
-      useOneTap={false}
-      disableAutoSelect={true}
-    >
       <ThemeProvider>
         <AuthProvider>
           <BookmarkProvider>
@@ -127,7 +112,6 @@ const App = () => {
         </BookmarkProvider>
       </AuthProvider>
     </ThemeProvider>
-    </GoogleOAuthProvider>
   );
 };
 
