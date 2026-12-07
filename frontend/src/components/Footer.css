@@ -9,5 +9,4 @@
 .footer-links-inline a:hover, .footer-links-inline a:focus-visible { text-decoration: underline; }
 .footer-bottom { max-width: 1120px; margin: auto; padding: 1rem 0 1.2rem; border-top: 1px solid #cbdccc; font-size: .8rem; }
 .footer-bottom p { margin: 0; }
-.dark .footer-bottom { border-color: #49644f; }
 @media (max-width: 680px) { .footer-container { grid-template-columns: 1fr; gap: 1.5rem; } }

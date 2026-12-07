@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import { BookmarkProvider } from './context/BookmarkContext';
 import { StreakProvider } from './context/StreakContext';
-import { ThemeProvider } from './context/ThemeContext';
 import AuthContext from './context/AuthContext';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -46,7 +45,6 @@ const HomePage = () => (
 
 const App = () => {
   return (
-      <ThemeProvider>
         <AuthProvider>
           <BookmarkProvider>
             <StreakProvider>
@@ -113,7 +111,6 @@ const App = () => {
           </StreakProvider>
         </BookmarkProvider>
       </AuthProvider>
-    </ThemeProvider>
   );
 };
 

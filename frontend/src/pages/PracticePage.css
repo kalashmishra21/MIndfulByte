@@ -26,8 +26,5 @@
 .practice-challenges a:hover, .practice-challenges a:focus-visible { transform: translateY(-3px); border-color: var(--leaf); box-shadow: 0 12px 25px rgba(29,77,49,.12); }
 .practice-challenges a span { grid-column: 1; color: var(--muted); font-size: .84rem; }
 .practice-challenges a svg { grid-column: 2; grid-row: 1 / 3; }
-.dark .practice-topics button.active { background: #b7dfad; color: #173b27; }
-.dark .practice-options label.correct { background: #305a3c; color: #e9f7e7; }
-.dark .practice-options label.incorrect { background: #633b37; color: #ffebdf; }
 @media (max-width: 620px) { .practice-options, .practice-challenges { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .practice-topics button { transition: none; } .practice-topics button:hover { transform: none; } }

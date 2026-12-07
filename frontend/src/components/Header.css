@@ -341,60 +341,6 @@
   }
   
   /* Theme Toggle Button */
-  .theme-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 14px;
-    color: white;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    position: relative;
-    overflow: hidden;
-  }
-  
-  .theme-button::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, 
-      transparent, 
-      rgba(255, 255, 255, 0.2), 
-      transparent);
-    transition: left 0.5s ease;
-  }
-  
-  .theme-button:hover::before {
-    left: 100%;
-  }
-  
-  .theme-button:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: translateY(-2px) scale(1.05);
-    box-shadow: 0 8px 25px rgba(255, 255, 255, 0.15);
-  }
-  
-  .theme-button:active {
-    transform: translateY(0) scale(1);
-  }
-  
-  .theme-icon {
-    font-size: 1.4rem;
-    transition: all 0.3s ease;
-  }
-  
-  .theme-button:hover .theme-icon {
-    transform: rotate(180deg) scale(1.1);
-  }
   
   /* Profile Dropdown */
   .profile-dropdown {
@@ -805,11 +751,6 @@
       padding: 10px 16px;
       font-size: 0.9rem;
     }
-    
-    .theme-button {
-      width: 42px;
-      height: 42px;
-    }
   }
   
   @media (max-width: 576px) {
@@ -838,96 +779,4 @@
     .header-right {
       gap: 0.75rem;
     }
-  }
-  
-  /* Dark Mode Styles */
-  .dark .header {
-    background: linear-gradient(135deg, 
-      rgba(30, 41, 59, 0.95) 0%, 
-      rgba(51, 65, 85, 0.95) 25%, 
-      rgba(71, 85, 105, 0.95) 50%, 
-      rgba(30, 58, 138, 0.95) 75%, 
-      rgba(29, 78, 216, 0.95) 100%);
-    box-shadow: 
-      0 10px 40px rgba(30, 58, 138, 0.4),
-      0 4px 20px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-  
-  .dark .header:hover {
-    box-shadow: 
-      0 15px 50px rgba(30, 58, 138, 0.5),
-      0 6px 25px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  }
-  
-  .dark .nav-link:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
-  }
-  
-  .dark .dropdown-menu {
-    background: rgba(30, 41, 59, 0.98);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    box-shadow: 
-      0 20px 40px rgba(0, 0, 0, 0.3),
-      0 8px 25px rgba(0, 0, 0, 0.2),
-      0 0 0 1px rgba(255, 255, 255, 0.05);
-  }
-  
-  .dark .user-info {
-    background: linear-gradient(135deg, 
-      rgba(51, 65, 85, 0.95) 0%, 
-      rgba(71, 85, 105, 0.95) 100%);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  }
-  
-  .dark .user-info::before {
-    background: linear-gradient(45deg, 
-      transparent 0%, 
-      rgba(99, 102, 241, 0.05) 50%, 
-      transparent 100%);
-  }
-  
-  .dark .user-name {
-    color: #f1f5f9;
-  }
-  
-  .dark .user-email {
-    color: #cbd5e1;
-    opacity: 0.9;
-  }
-  
-  .dark .dropdown-item {
-    color: #f1f5f9;
-  }
-  
-  .dark .dropdown-item:hover {
-    background: linear-gradient(135deg, #475569 0%, #64748b 100%);
-    color: #ffffff;
-  }
-  
-  .dark .dropdown-icon {
-    color: #818cf8;
-  }
-  
-  .dark .dropdown-item:hover .dropdown-icon {
-    color: #a5b4fc;
-  }
-  
-  .dark .logout-button .dropdown-icon,
-  .dark .logout-button span {
-    color: #f87171;
-  }
-  
-  .dark .logout-button:hover .dropdown-icon,
-  .dark .logout-button:hover span {
-    color: #fca5a5;
-  }
-  
-  .dark .badge-notification {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
-    box-shadow: 
-      0 20px 40px rgba(5, 150, 105, 0.4),
-      0 8px 25px rgba(0, 0, 0, 0.3);
   }
